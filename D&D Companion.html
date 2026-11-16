@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D&D Companion</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--tx:#1d1b18;--mut:#6b655d;--bd:#ddd6cb;--red:#c0161b;--blue:#0b4aa8;--grn:#2f8f4e;--mp:#2d7fd6;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mut:#9d968b;--bd:#37322a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mut:#9d968b;--bd:#37322a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Thai","Sarabun",sans-serif;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:16px;max-width:560px;width:100%;margin:0 auto}
+nav{display:flex;gap:10px;padding:10px 16px;max-width:560px;width:100%;margin:0 auto}
+nav button{flex:1;padding:14px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;opacity:.55}
+nav button.on{opacity:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;min-width:0}
+button.sm{border:0;border-radius:8px;background:var(--bd);color:var(--tx);font-size:18px;width:36px;height:36px}
+button.add{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 14px;font-size:15px}
+.dice{display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:12px}
+.hex{width:220px;height:190px;background:var(--red);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:64px;font-weight:700;transition:background .2s}
+.hex.crit{background:#d9a400}.hex.fail{background:#555}
+.roll{width:110px;height:110px;border-radius:50%;border:0;background:#8e8e8e;color:#fff;font-size:20px;font-weight:700}
+.roll:active{transform:scale(.94)}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;color:var(--mut)}
+.hist span{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:3px 9px}
+.top{display:flex;gap:12px}
+.pic{width:92px;height:92px;border-radius:14px;background:#38b6ff;color:#06354f;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;overflow:hidden;flex:none;background-size:cover;background-position:center}
+.bars{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bar{display:flex;align-items:center;gap:6px}
+.bar b{width:26px;font-size:13px}
+.track{flex:1;height:22px;border-radius:6px;background:var(--bd);position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0}
+.track em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff;text-shadow:0 0 3px #000}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}
+.stat small{color:var(--mut);display:block}
+.stat .v{font-size:22px;font-weight:700}
+.stat .m{color:var(--red);font-size:13px}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row input{flex:1}
+.x{border:0;background:none;color:var(--red);font-size:20px}
+.mini{font-size:12px;color:var(--mut)}
+.dice{width:100%}
+.dice canvas{width:min(220px,60vw);height:min(220px,60vw)}
+.tot{font-size:22px;font-weight:700;min-height:30px;text-align:center}
+.ctl{width:100%}.ctl .r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.ctl .r:last-child{margin-bottom:0}
+.ctl select{flex:1;max-width:60%}
+.seg{display:flex}.seg button{flex:1;border:0;padding:10px 0;background:var(--bd);color:var(--tx);font-size:14px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--blue);color:#fff}
+.step{display:flex;align-items:center;gap:6px}.step input{width:56px;text-align:center}.step b{min-width:36px;text-align:center}
+.sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.sw i{width:28px;height:28px;border-radius:50%;border:3px solid transparent}.sw i.on{border-color:var(--tx)}
+.stat{min-width:0;padding:8px 6px}.stat .btns{display:flex;gap:4px;margin-top:4px}.stat .btns .sm{flex:1;width:auto;min-width:0;height:34px}
+.bar .sm{flex:none}
+.hist{width:100%}.r.wide{flex-wrap:wrap}.r.wide .seg{width:100%}
+.pc{display:flex;flex-direction:column;align-items:center;flex:none}
+.lv{display:flex;align-items:center;justify-content:space-between;width:92px;margin-top:6px}
+.lv .sm{width:28px;height:28px;font-size:16px}.lv b{font-size:14px}
+.sm.all{width:auto;padding:0 10px;font-size:13px;font-weight:700}
+.stat .m{font-size:12px}
+.mx{gap:8px;margin:8px 0 0}.mx label{display:flex;flex-direction:column;flex:1;gap:2px;min-width:0}.mx input{width:100%;flex:none}
+.ta{width:100%;min-height:80px;max-height:140px;margin:10px 0;font:12px monospace;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.chk{margin-bottom:8px}.chk input{flex:none;width:22px;height:22px}.chk span{flex:1}
+.citem{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--bd);padding:10px 0}.citem .add{flex:none}.add:disabled{opacity:.4}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.show{opacity:1}
+.item{margin-bottom:10px}.item .row{margin-bottom:4px}.qb{width:28px;height:28px;font-size:16px}.ub{flex:none;font-size:13px;padding:8px 10px}
+.r2{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.r2>span:first-child{min-width:96px;font-size:14px}.r2 input[type=text],.r2 input[type=number]{flex:1;min-width:0}
+.stp{justify-content:flex-end;margin:0}.stp input{flex:none;width:64px;text-align:center}.sm.ch{width:36px;font-size:14px}.sm.ch.on{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast"></div>
+<nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" onclick="go(2)">ตัวละคร</button></nav>
+<script>
+const K="dnd-app-v2",ST=["STR","DEX","CON","INT","WIS","CHA"];
+const def=()=>({id:"",name:"",img:"",hp:[10,10],mp:[20,20],st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:3,ab:[],mg:[],buff:[],bag:[]});
+let A={chars:[],cur:null},S=null,page=1,last=null,hist=[],bonus="",rolling=false;
+try{const r=localStorage.getItem(K);if(r)A=JSON.parse(r);
+ else{const o=localStorage.getItem("dnd-app-v1");if(o){const c=Object.assign(def(),JSON.parse(o),{id:"c1"});A={chars:[c],cur:"c1"}}}}catch(e){}
+A.cat=Object.assign({ab:[],mg:[],buff:[],bag:[]},A.cat);
+A.chars=(A.chars||[]).map(c=>{if(!c.v&&c.st&&ST.every(k=>c.st[k]==10))ST.forEach(k=>c.st[k]=5);if((c.v||0)<3&&c.mp&&c.mp[1]==5)c.mp[1]=20;return Object.assign(def(),c,{v:3})});S=A.chars.find(c=>c.id==A.cur)||null;if(!S)A.cur=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(A))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mod=v=>Math.floor((v-10)/2);
+const sg=n=>(n>=0?"+":"")+n;
+function openC(id){S=A.chars.find(c=>c.id==id)||null;A.cur=S?id:null;save();go(S?2:0)}
+function newC(){const c=Object.assign(def(),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});c.hp[0]=mx(c,"hp");c.mp[0]=mx(c,"mp");A.chars.push(c);openC(c.id)}
+let pend=null;
+function delC(id){if(pend!=id){pend=id;render();setTimeout(()=>{if(pend==id){pend=null;render()}},3000);return}
+ pend=null;A.chars=A.chars.filter(x=>x.id!=id);if(A.cur==id){A.cur=null;S=null}save();render()}
+function go(p){if(p==2&&!S)p=0;page=p;n1.className=p==1?"on":"";n2.className=p!=1?"on":"";render();const m=document.getElementById("app");if(m)m.scrollTop=0}
+function render(){app.innerHTML=page==1?dicePage():page==0||!S?listPage():page==3?catPage():sheetPage();if(page==1)startDice()}
+const DT=[4,6,8,10,12,20,"mom"];
+let dp={t:20,q:1,c:0};
+try{Object.assign(dp,JSON.parse(localStorage.getItem("dnd-dice-v1")||"{}"))}catch(e){}
+if(!DT.includes(dp.t))dp.t=20;
+const savep=()=>{try{localStorage.setItem("dnd-dice-v1",JSON.stringify(dp))}catch(e){}};
+const PAL=[[205,24,30],[30,90,200],[30,140,70],[130,60,190],[70,70,80],[225,115,20]];
+function dicePage(){
+ return `<div class="dice"><canvas id="cv" width="440" height="440"></canvas>
+ <button class="roll" onclick="roll()">ทอย</button>
+ <div id="tot" class="tot"></div>
+ <div class="card ctl">
+ <div class="r wide"><span>ชนิดเต๋า</span><div class="seg">${DT.map(t=>`<button class="${dp.t==t?"on":""}" onclick="setT('${t}')">${t=="mom"?"MoM":"d"+t}</button>`).join("")}</div></div>
+ ${dp.t=="mom"?`<div class="mini" style="margin-bottom:10px">เต๋า Mansions of Madness 8 หน้า: <b style="color:#f2b100">★</b> สำเร็จ ×3 · 🔍 สืบสวน ×2 · <b style="color:#e02020">✕</b> ว่าง ×3 (ใช้ Clue เปลี่ยน 🔍 เป็น <b style="color:#f2b100">★</b> ได้) จำนวนที่ตั้งคือจำนวนเต๋าที่ทอยพร้อมกัน</div>`:""}<div class="r"><span>จำนวนครั้งที่ทอย</span><div class="step"><button class="sm" onclick="setQ(dp.q-1)">−</button><input type="number" inputmode="numeric" min="1" max="10" value="${dp.q}" onchange="setQ(parseInt(this.value)||1)"><button class="sm" onclick="setQ(dp.q+1)">+</button></div></div>
+ ${S&&dp.t!="mom"?`<div class="r"><span>ทอยเช็กด้วย</span><select onchange="bonus=this.value;render()"><option value="">ไม่ใช้</option>${ST.map(k=>`<option value="${k}" ${bonus==k?"selected":""}>${k} (${sg(ck(S,k))})</option>`).join("")}</select></div>`:""}
+ <div class="r"><span>สีเต๋า</span><div class="sw">${PAL.map((c,i)=>`<i class="${dp.c==i?"on":""}" style="background:rgb(${c})" onclick="setC(${i})"></i>`).join("")}</div></div>
+ </div>
+ <div class="hist">${hist.map(h=>`<span>${h}</span>`).join("")}</div>
+ ${hist.length?`<button class="add" onclick="hist=[];render()">ล้างประวัติการทอย</button>`:""}</div>`}
+function setT(t){dp.t=t=="mom"?t:+t;last=null;Mcur=null;savep();render()}
+function setQ(n){dp.q=Math.max(1,Math.min(10,n));savep();render()}
+function setC(i){dp.c=i;savep();render()}
+/* ---- เต๋า 3D ครบชุด D&D วาดเองด้วย canvas: d4 d6 d8 d10 d12 d20 ---- */
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const crs=(u,w)=>[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+function mkDie(V,faces,nums,up){const m=Math.max(...V.map(v=>Math.hypot(...v)));V=V.map(v=>v.map(x=>x/m));
+ return{V,F:faces.map((i,k)=>{const c=[0,1,2].map(j=>i.reduce((s,q)=>s+V[q][j],0)/i.length);
+  let n=crs(sub(V[i[1]],V[i[0]]),sub(V[i[2]],V[i[0]]));const l=Math.hypot(...n);n=n.map(x=>x/l);
+  if(n[0]*c[0]+n[1]*c[1]+n[2]*c[2]<0)n=n.map(x=>-x);
+  const a=V[i[0]],b=V[i[1]],t=up=="e"?[0,1,2].map(j=>(a[j]+b[j])/2):a;
+  return{i,c,nrm:n,n:nums[k],t,d:sub(t,c)}})}}
+const PH=(1+Math.sqrt(5))/2;
+function dodeca(){const p=PH,q=1/PH,V=[];
+ for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])V.push([x,y,z]);
+ for(const s of[-1,1])for(const t of[-1,1]){V.push([0,s*q,t*p]);V.push([s*q,t*p,0]);V.push([t*p,0,s*q])}
+ const base=[[0,p,1],[0,p,-1],[1,0,p],[-1,0,p],[p,1,0],[p,-1,0]],N=[...base,...base.map(v=>v.map(x=>-x))];
+ const F=N.map(n=>{const dt=V.map(v=>v[0]*n[0]+v[1]*n[1]+v[2]*n[2]),mx=Math.max(...dt);
+  const idx=V.map((_,i)=>i).filter(i=>dt[i]>mx-1e-6),c=[0,1,2].map(j=>idx.reduce((s,i)=>s+V[i][j],0)/idx.length);
+  const ln=Math.hypot(...n),nn=n.map(x=>x/ln),u0=sub(V[idx[0]],c),ul=Math.hypot(...u0),u=u0.map(x=>x/ul),w=crs(nn,u);
+  const ang=i=>{const A=sub(V[i],c);return Math.atan2(A[0]*w[0]+A[1]*w[1]+A[2]*w[2],A[0]*u[0]+A[1]*u[1]+A[2]*u[2])};
+  return idx.sort((x,y)=>ang(x)-ang(y))});
+ return mkDie(V,F,[1,2,3,4,5,6,12,11,10,9,8,7],"v")}
+function trapezo(){const a=.22,U=k=>[Math.cos(k*2*Math.PI/5),Math.sin(k*2*Math.PI/5),a],L=k=>[Math.cos((k*2+1)*Math.PI/5),Math.sin((k*2+1)*Math.PI/5),-a];
+ const n=crs(sub(U(1),U(0)),sub(L(0),U(0))),h=a+n[0]/n[2];
+ const V=[[0,0,h],[0,0,-h],...[0,1,2,3,4].map(U),...[0,1,2,3,4].map(L)],F=[];
+ for(let k=0;k<5;k++)F.push([0,2+k,7+k,2+(k+1)%5]);
+ for(let k=0;k<5;k++)F.push([1,7+k,2+(k+1)%5,7+(k+1)%5]);
+ return mkDie(V,F,[1,3,5,7,9,4,2,10,8,6],"v")}
+const DIE={
+ 4:mkDie([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],[[0,1,2],[0,3,1],[0,2,3],[1,3,2]],[1,2,3,4],"v"),
+ 6:mkDie([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]],[1,6,2,5,3,4],"e"),
+ 8:mkDie([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]],[1,2,3,4,6,5,8,7],"v"),
+ 10:trapezo(),12:dodeca(),
+ 20:mkDie([[-1,PH,0],[1,PH,0],[-1,-PH,0],[1,-PH,0],[0,-1,PH],[0,1,PH],[0,-1,-PH],[0,1,-PH],[PH,0,-1],[PH,0,1],[-PH,0,-1],[-PH,0,1]],
+  [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]],
+  [1,13,7,19,5,15,9,17,3,11,20,8,14,2,18,6,12,4,16,10],"v")};
+(()=>{const F=DIE[20].F,seen=new Set(),ord=[1,13,7,19,5,15,9,17,3,11];let k=0;
+ F.forEach((f,i)=>{if(seen.has(i))return;const j=F.findIndex(g=>g.nrm.every((x,q)=>Math.abs(x+f.nrm[q])<1e-6));
+  f.n=ord[k];F[j].n=21-ord[k];k++;seen.add(i);seen.add(j)})})();
+DIE.mom=mkDie([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]],[1,2,3,4,5,6,7,8],"v");
+DIE.mom.F.forEach((f,k)=>f.s=["S","C","B","S","B","S","C","B"][k]);
+const SYMN={S:'<b style="color:#f2b100">★</b>',C:"🔍",B:'<b style="color:#e02020">✕</b>'},sides=t=>t=="mom"?8:t,tn=t=>t=="mom"?"MoM":"d"+t;
+const lab=(t,r)=>t=="mom"?SYMN[DIE.mom.F.find(f=>f.n==r).s]:r;
+function sym(g,k,z){if(k=="S"){g.fillStyle="#ffd34d";g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?z*.2:z*.5;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill()}
+ else if(k=="C"){g.lineWidth=z*.1;g.lineCap="round";g.beginPath();g.arc(-z*.08,-z*.08,z*.26,0,7);g.stroke();g.beginPath();g.moveTo(z*.12,z*.12);g.lineTo(z*.38,z*.38);g.stroke()}
+ else if(k=="B"){g.strokeStyle="#ff3b30";g.lineWidth=z*.14;g.lineCap="round";const q=z*.26;g.beginPath();g.moveTo(-q,-q);g.lineTo(q,q);g.moveTo(q,-q);g.lineTo(-q,q);g.stroke()}}
+const TS={4:.16,6:.15,8:.12,10:.085,12:.1,20:.1,mom:.13},RS={4:.4,6:.3,8:.38,10:.36,12:.36,20:.36,mom:.38};
+const I3=[[1,0,0],[0,1,0],[0,0,1]];
+const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const mv=(M,v)=>M.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+function axM(a,t){const l=Math.hypot(...a)||1,[x,y,z]=a.map(q=>q/l),c=Math.cos(t),s=Math.sin(t),u=1-c;
+ return[[c+x*x*u,x*y*u-z*s,x*z*u+y*s],[y*x*u+z*s,c+y*y*u,y*z*u-x*s],[z*x*u-y*s,z*y*u+x*s,c+z*z*u]]}
+function target(f){const n=f.nrm,ax=[n[1],-n[0],0];
+ const A=Math.hypot(ax[0],ax[1])<1e-6?(n[2]>0?I3:axM([1,0,0],Math.PI)):axM(ax,Math.acos(Math.max(-1,Math.min(1,n[2]))));
+ const v=mv(A,f.d);return mul(axM([0,0,1],Math.atan2(v[0],v[1])),A)}
+const COL=r=>dp.t==20&&r===20?[232,170,0]:dp.t==20&&r===1?[120,120,120]:PAL[dp.c];
+let Mcur=null,anim=null,seq=null,raf=0;const tilt=axM([1,0,0],.5);
+function draw(M,col){const cv=document.getElementById("cv");if(!cv)return;
+ const D=DIE[dp.t],g=cv.getContext("2d"),W=cv.width,R=W*RS[dp.t],c0=W/2,L=[.3,.5,.8];g.clearRect(0,0,W,W);
+ const P=v=>{const q=mv(M,v),k=3.2/(3.2-q[2]);return[c0+q[0]*R*k,c0-q[1]*R*k]};
+ D.F.forEach(f=>{const n=mv(M,f.nrm);if(n[2]<=.02)return;
+  const p=f.i.map(k=>P(D.V[k])),sh=.45+.55*Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
+  g.beginPath();p.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
+  g.fillStyle=`rgb(${col[0]*sh|0},${col[1]*sh|0},${col[2]*sh|0})`;g.fill();
+  g.lineWidth=W/110;g.lineJoin="round";g.strokeStyle="rgba(0,0,0,.45)";g.stroke();
+  const cc=P(f.c),vv=P(f.t),sz=W*TS[dp.t]*n[2]+W*.025;
+  g.save();g.translate(cc[0],cc[1]);g.rotate(Math.atan2(vv[0]-cc[0],-(vv[1]-cc[1])));
+  g.fillStyle="#fff";g.strokeStyle="#fff";
+  if(f.s)sym(g,f.s,sz);else{g.font=`700 ${sz}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(f.n,0,sz*.08);
+  if(f.n==6||f.n==9)g.fillRect(-sz*.28,sz*.5,sz*.56,sz*.07)}g.restore()})}
+function loop(ts){raf=0;if(!document.getElementById("cv"))return;
+ if(anim){const t=Math.min(1,(ts-anim.t0)/anim.dur),e=1-Math.pow(1-t,3);
+  Mcur=mul(axM(anim.ax,anim.th*(1-e)),anim.Rt);draw(Mcur,COL(null));
+  if(t>=1){const r=anim.r;anim=null;finish(r);return}}
+ else if(last===null){Mcur=mul(axM([.3,1,.2],ts/1800),tilt);draw(Mcur,COL(null))}
+ else{draw(Mcur||target(DIE[dp.t].F.find(x=>x.n==last)),COL(last));return}
+ raf=requestAnimationFrame(loop)}
+function startDice(){if(!raf)raf=requestAnimationFrame(loop)}
+function roll(){if(anim||seq)return;seq={n:dp.q,t:dp.t,res:[],bs:dp.t!="mom"&&S&&ST.includes(bonus)?bonus:"",b:0};
+ seq.b=seq.bs?ck(S,seq.bs):0;nextDie()}
+function nextDie(){const r=1+Math.floor(Math.random()*sides(seq.t)),f=DIE[seq.t].F.find(x=>x.n==r);
+ anim={t0:performance.now(),dur:seq.n>1?1000:1800,ax:[Math.random()-.5,Math.random()-.5,Math.random()-.5+.1],th:(3+Math.random()*3)*Math.PI,Rt:target(f),r};startDice()}
+function finish(r){seq.res.push(r);last=r;const t=document.getElementById("tot");
+ const b=seq.b||0,L=seq.res.map(x=>seq.bs?`${x} ${sg(b)} = ${x+b}`:lab(seq.t,x));
+ if(seq.res.length<seq.n){if(t)t.innerHTML=L.join(" · ");nextDie();return}
+ let line=L.join(" · "),h=L.join(", ");
+ if(seq.t=="mom"&&seq.n>1){const c=k=>L.filter(x=>x==SYMN[k]).length;line=h=`${SYMN.S} ${c("S")} · ${SYMN.C} ${c("C")} · ${SYMN.B} ${c("B")}`}
+ hist.unshift(seq.n>1?`${tn(seq.t)}${seq.bs?" "+seq.bs:""} ×${seq.n}: ${h}`:`${tn(seq.t)}${seq.bs?" "+seq.bs:""}: ${h}`);hist=hist.slice(0,20);
+ seq=null;render();document.getElementById("tot").innerHTML=line;
+ if(navigator.vibrate)navigator.vibrate(40)}
+const bn=(c,k)=>Math.floor(Math.max(0,c.st[k]-5)/3);
+const CHK={STR:4,DEX:3,CON:3,INT:4,WIS:3,CHA:3};
+const ck=(c,k)=>Math.floor(c.st[k]/CHK[k])+(c.st[k]<6?-1:0);
+const lb=c=>10*(Math.max(1,c.lv)-1);
+function mx(c,k){return c[k][1]+lb(c)+(k=="hp"?2*bn(c,"CON"):10*bn(c,"INT"))}
+const BT={STR:n=>`ดาเมจ +${n}`,DEX:n=>`ดาเมจ +${n}`,CON:n=>`HP Max +${2*n}`,INT:n=>`MP Max +${10*n}`,WIS:()=>"",CHA:()=>""};
+function bar(k,label,color){const c=S[k][0],m=mx(S,k);const p=m?Math.max(0,Math.min(100,c/m*100)):0;
+ return `<div class="bar"><b>${label}</b><button class="sm" onclick="adj('${k}',-1)">−</button>
+ <div class="track"><div class="fill" style="width:${p}%;background:${color}"></div><em>${c} / ${m}</em></div>
+ <button class="sm" onclick="adj('${k}',1)">+</button><button class="sm all" onclick="fillB('${k}')">All</button></div>`}
+function setP(v){dp.p=Math.max(1,Math.min(999,parseInt(v)||1));savep();render()}
+function fillB(k){S[k][0]=mx(S,k);save();render()}
+function lvl(d){S.lv=Math.max(1,Math.min(99,S.lv+d));["hp","mp"].forEach(q=>S[q][0]=Math.min(S[q][0],mx(S,q)));save();render()}
+function capc(d){S.cap=Math.max(1,S.bag.length,Math.min(99,S.cap+d));save();render()}
+function adj(k,d){S[k][0]=Math.max(0,Math.min(mx(S,k),S[k][0]+d*(dp.p||1)));save();render()}
+function setMax(k,v){v=parseInt(v);if(v>0){S[k][1]=v;S[k][0]=Math.min(S[k][0],mx(S,k));save()}render()}
+function stp(k,d){S.st[k]=Math.max(0,Math.min(99,S.st[k]+d));["hp","mp"].forEach(q=>S[q][0]=Math.min(S[q][0],mx(S,q)));save();render()}
+const SIDES=[4,6,8,10,12,20];
+function cleanE(x){const n=Math.round(Number(x.d&&x.d[0])),sd=Math.round(Number(x.d&&x.d[1]));
+ const e={a:String(x.a==null?"":x.a).slice(0,80),b:String(x.b==null?"":x.b).slice(0,160)};
+ if(n>=1&&n<=20&&SIDES.includes(sd)){e.d=[n,sd];if(x.u=="hp"||x.u=="mp")e.u=x.u}
+ const c=Math.round(Number(x.c));if(c>0&&c<=999)e.c=c;
+ if(x.q!=null&&Number.isFinite(Number(x.q)))e.q=Math.max(0,Math.min(999,Math.round(Number(x.q))));
+ return e}
+const dl2=e=>e.d?e.d[0]+"d"+e.d[1]:"";
+const useLabel=(k,it)=>(it.u=="hp"?"ฟื้น HP ":it.u=="mp"?"ฟื้น MP ":"ทอย ")+dl2(it);
+function toast(t){const e=document.getElementById("toast");if(!e)return;e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>{e.className=""},5500)}
+function qty(k,i,d){const it=S[k][i];it.q=Math.max(0,Math.min(999,(it.q==null?1:it.q)+d));save();render()}
+function useItem(k,i){const it=S[k][i];if(!it||!it.d)return;
+ if(it.c>0&&S.mp[0]<it.c){toast(`MP ไม่พอ (ต้องใช้ ${it.c} มี ${S.mp[0]})`);return}
+ if(k=="bag"){const q=it.q==null?1:it.q;if(q<=0){toast(`${it.a} หมดแล้ว`);return}it.q=q-1}
+ if(it.c>0)S.mp[0]-=it.c;
+ const r=Array.from({length:it.d[0]},()=>1+Math.floor(Math.random()*it.d[1])),sum=r.reduce((a,b)=>a+b,0);let m;
+ if(it.u=="hp"||it.u=="mp"){const t=it.u,max=mx(S,t),old=S[t][0];S[t][0]=Math.min(max,old+sum);m=`${it.a}: ทอย ${dl2(it)} ได้ ${r.join(", ")} → ฟื้น ${t.toUpperCase()} +${S[t][0]-old} (${S[t][0]}/${max})`}
+ else m=`${it.a}: ทอย ${dl2(it)} ได้ ${r.join(", ")} (โบนัสดาเมจจาก STR/DEX +${bn(S,"STR")+bn(S,"DEX")})`;
+ if(it.c>0)m+=` · ใช้ MP ${it.c}`;
+ save();render();toast(m)}
+function list(key,title,ph,two,cap,note){const n=S[key].length,full=cap&&n>=S.cap;
+ const head=cap?`<h3 style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${title} · ใช้ ${n}/${S.cap} ช่อง</span><span class="step"><button class="sm" onclick="capc(-1)">−</button><button class="sm" onclick="capc(1)">+</button></span></h3>`:`<h3>${title}</h3>`;
+ const row=(it,i)=>{const q=key=="bag"?(it.q==null?1:it.q):null;
+  return `<div class="item"><div class="row"><input value="${esc(it.a)}" placeholder="${ph}" onchange="S['${key}'][${i}].a=this.value;save()">
+  ${q!=null?`<span class="step"><button class="sm qb" onclick="qty('${key}',${i},-1)">−</button><b>×${q}</b><button class="sm qb" onclick="qty('${key}',${i},1)">+</button></span>`:""}
+  <button class="x" onclick="S['${key}'].splice(${i},1);save();render()">×</button></div>
+  <div class="row"><input value="${esc(it.b)}" placeholder="บวก/ลบอะไร หรือรายละเอียด" onchange="S['${key}'][${i}].b=this.value;save()">
+  ${it.d?`<button class="add ub" onclick="useItem('${key}',${i})">${useLabel(key,it)}</button>`:""}</div></div>`};
+ return `<div class="card">${head}${note||""}${S[key].map(row).join("")}
+ ${full?'<div class="mini">ช่องเต็มแล้ว กด + ที่หัวข้อเพื่อเพิ่มช่อง</div>':`<div class="row"><button class="add" style="flex:1" onclick="S['${key}'].push(${key=="bag"?"{a:'',b:'',q:1}":"{a:'',b:''}"});save();render()">+ เพิ่มเอง</button><button class="add" style="flex:1;background:var(--mp)" onclick="openCat('${key}')">เลือกจากคลัง ›</button></div>`}</div>`}
+/* ---- คลังรายการพื้นฐาน: แก้/เพิ่มรายการพื้นฐานได้ที่นี่ หรือกด "สร้างรายการใหม่" ในแอป ----
+   ฟิลด์: a=ชื่อ b=ผล/รายละเอียด d=[จำนวนลูก,หน้าเต๋า] u=hp|mp (ฟื้นตามเต๋า) c=MP ที่ใช้ q=จำนวนเริ่มต้น (กระเป๋า) */
+const CATN={ab:"ความสามารถ",mg:"เวทมนต์",buff:"Buff",bag:"กระเป๋า"};
+const CAT={
+ ab:[{a:"ว่องไว",b:"DEX +3"},{a:"สังเกต",b:"WIS +2 ตอนสังเกตและค้นหา"},{a:"ย่องเงียบ",b:"DEX +2 ตอนซ่อนตัว"},
+  {a:"โจมตีหนัก",b:"ดาเมจ +3 ครั้งถัดไป · พักหนึ่งเทิร์น"},{a:"ตั้งรับ",b:"DEF +2 หนึ่งเทิร์น"},{a:"ต้านพิษ",b:"CON +2 ตอนต้านพิษและโรค"},
+  {a:"เจรจา",b:"CHA +2 ตอนโน้มน้าว"},{a:"ปฐมพยาบาล",b:"ฟื้น HP ตามเต๋า",d:[1,4],u:"hp"},{a:"ปีนป่าย",b:"STR +2 ตอนปีนและกระโดด"},{a:"จดจำ",b:"INT +2 ตอนนึกถึงข้อมูล"}],
+ mg:[{a:"ลูกไฟ",b:"ดาเมจไฟ · MP 5",d:[1,6],c:5},{a:"สายฟ้า",b:"ดาเมจฟ้า · MP 7",d:[1,8],c:7},{a:"น้ำแข็งพุ่ง",b:"ดาเมจ + ศัตรูช้าลง 1 เทิร์น · MP 5",d:[1,6],c:5},
+  {a:"ลมตัด",b:"ดาเมจลม · MP 3",d:[1,4],c:3},{a:"ศรเวท",b:"ดาเมจ ไม่พลาดเป้า · MP 2",d:[1,4],c:2},{a:"รักษาแผล",b:"ฟื้น HP · MP 6",d:[1,8],u:"hp",c:6},
+  {a:"สมาธิ",b:"ฟื้น MP",d:[1,6],u:"mp"},{a:"โล่เวท",b:"DEF +3 สองเทิร์น · MP 4"},{a:"ระเบิดพลัง",b:"ดาเมจพื้นที่ · MP 10",d:[2,6],c:10},{a:"กรดกัด",b:"ดาเมจกรด ต่อเนื่อง 2 เทิร์น · MP 4",d:[1,6],c:4}],
+ buff:[{a:"เกราะหิน",b:"DEF +2 · 3 เทิร์น"}],
+ bag:[{a:"มีดสั้น",b:"อาวุธ ดาเมจ",d:[1,4],q:1},{a:"ชุดอุปกรณ์ตั้งแคมป์",b:"เต็นท์ ถุงนอน หม้อ",q:1},{a:"เต็นท์",b:"ที่พักค้างคืน",q:1},{a:"ถุงนอน",b:"นอนพักผ่อน",q:1},
+  {a:"ผ้าห่ม",b:"กันหนาว",q:1},{a:"ไม้ฟืน",b:"ใช้ก่อกองไฟ",q:3},{a:"หินเหล็กไฟ",b:"จุดไฟ",q:1},{a:"แคมป์ไฟ",b:"นั่งพักข้างกองไฟ ฟื้น HP",d:[1,4],u:"hp",q:1},
+  {a:"ยาฟื้น HP",b:"ฟื้น HP ตามเต๋า",d:[2,4],u:"hp",q:3},{a:"ยาฟื้น MP",b:"ฟื้น MP ตามเต๋า",d:[1,6],u:"mp",q:2},
+  {a:"ขนมปัง",b:"อาหาร กินแล้วฟื้น HP",d:[1,4],u:"hp",q:3},{a:"เนื้อย่าง",b:"อาหาร กินแล้วฟื้น HP",d:[1,6],u:"hp",q:2},{a:"ซุปร้อน",b:"อาหาร กินแล้วฟื้น HP",d:[1,8],u:"hp",q:2}]};
+let catKey="ab",showNF=false,pcat=null;
+const nfNew=()=>({a:"",b:"",n:0,s:6,u:"",c:0,q:1});let nf=nfNew();
+function openCat(k){catKey=k;showNF=false;go(3)}
+function cm(t){const e=document.getElementById("cm");if(e)e.textContent=t}
+const catAll=k=>[...CAT[k].map((e,i)=>({e,my:0,i})),...A.cat[k].map((e,i)=>({e,my:1,i}))];
+const same=(x,e)=>x.a==e.a&&x.b==e.b&&String(x.d)==String(e.d)&&x.u==e.u;
+function addCat(my,i){const k=catKey,e=(my?A.cat[k]:CAT[k])[i];
+ if(k=="bag"){const ex=S.bag.find(x=>same(x,e));
+  if(ex){ex.q=(ex.q==null?1:ex.q)+(e.q==null?1:e.q);save();render();cm(`เพิ่ม ${e.a} อีก (รวม ×${ex.q})`);return}
+  if(S.bag.length>=S.cap){cm("ช่องกระเป๋าเต็ม ไปเพิ่มช่องที่หน้าตัวละครก่อน");return}}
+ const c=cleanE(e);if(k!="bag")delete c.q;else if(c.q==null)c.q=1;
+ S[k].push(c);save();render();cm("เพิ่ม "+e.a+" ให้ตัวละครแล้ว")}
+function delMy(i){const k=catKey,id=k+i;if(pcat!=id){pcat=id;render();setTimeout(()=>{if(pcat==id){pcat=null;render()}},3000);return}
+ pcat=null;A.cat[k].splice(i,1);save();render()}
+function nfSave(){const k=catKey,a=nf.a.trim();if(!a){cm("ใส่ชื่อก่อน");return}
+ const e=cleanE({a,b:nf.b.trim(),d:nf.n>0?[nf.n,nf.s]:null,u:nf.n>0?nf.u:"",c:k=="mg"?nf.c:0,q:k=="bag"?nf.q:null});
+ A.cat[k].push(e);save();showNF=false;nf=nfNew();render();cm(`เพิ่ม ${a} ในคลังแล้ว กด "เพิ่ม" เพื่อใส่ให้ตัวละคร`)}
+function catPage(){const k=catKey,full=k=="bag"&&S.bag.length>=S.cap;
+ const inp=(f,t,ph)=>`<input type="${t}" ${t=="number"?'inputmode="numeric"':""} value="${esc(nf[f])}" placeholder="${ph||""}" onchange="nf.${f}=${t=="number"?"Math.max(0,Math.min(999,parseInt(this.value)||0))":"this.value"}">`;
+ const form=showNF?`<div class="card" style="margin-top:12px"><h3>สร้างรายการใหม่ในคลัง${CATN[k]}</h3>
+  <div class="r2"><span>ชื่อ</span>${inp("a","text","เช่น มีดสั้น")}</div>
+  <div class="r2"><span>ผล/รายละเอียด</span>${inp("b","text","เช่น ดาเมจ +1")}</div>
+  <div class="r2"><span>เต๋าที่ทอย</span><input type="number" inputmode="numeric" style="max-width:64px" value="${nf.n}" onchange="nf.n=Math.max(0,Math.min(20,parseInt(this.value)||0))"><span class="mini">ลูก (0 = ไม่ทอย)</span>
+   <select onchange="nf.s=+this.value">${SIDES.map(x=>`<option value="${x}" ${nf.s==x?"selected":""}>d${x}</option>`).join("")}</select></div>
+  <div class="r2"><span>เต๋านี้ใช้ทำอะไร</span><select onchange="nf.u=this.value"><option value="">ทอยดาเมจ</option><option value="hp" ${nf.u=="hp"?"selected":""}>ฟื้น HP ตามเต๋า</option><option value="mp" ${nf.u=="mp"?"selected":""}>ฟื้น MP ตามเต๋า</option></select></div>
+  ${k=="mg"?`<div class="r2"><span>MP ที่ใช้</span>${inp("c","number")}</div>`:""}
+  ${k=="bag"?`<div class="r2"><span>จำนวนเริ่มต้น</span>${inp("q","number")}</div>`:""}
+  <div class="row"><button class="add" style="flex:1" onclick="nfSave()">บันทึกเข้าคลัง</button><button class="sm" style="width:auto;padding:0 12px;font-size:14px" onclick="showNF=false;render()">ยกเลิก</button></div></div>`:`<button class="add" style="margin-top:12px;width:100%" onclick="nf=nfNew();showNF=true;render()">+ สร้างรายการใหม่ในคลัง</button>`;
+ return `<button class="add" style="margin-bottom:10px" onclick="go(2)">← กลับหน้าตัวละคร</button>
+ <div class="card"><h3>คลัง${CATN[k]}</h3><div class="mini" style="margin-bottom:8px">กด "เพิ่ม" เพื่อใส่ให้ตัวละคร ผลของสเตตัสเป็นข้อความบันทึก ไม่ได้ไปบวกสเตตัสให้อัตโนมัติ ส่วนรายการที่ตั้งเต๋าไว้ จะมีปุ่มทอย/ใช้ในหน้าตัวละคร</div>
+ ${catAll(k).map(({e,my,i})=>{const n=k=="bag"?S.bag.filter(x=>same(x,e)).reduce((a,x)=>a+(x.q==null?1:x.q),0):S[k].filter(x=>same(x,e)).length;
+  const meta=[e.d?"🎲 "+dl2(e)+(e.u=="hp"?" ฟื้น HP":e.u=="mp"?" ฟื้น MP":" ดาเมจ"):"",e.c?"MP "+e.c:"",k=="bag"&&e.q>1?"เริ่ม ×"+e.q:""].filter(Boolean).join(" · ");
+  return `<div class="citem"><div style="flex:1;min-width:0"><b>${esc(e.a)}</b>${my?' <span class="mini" style="color:var(--mp)">ของฉัน</span>':""}<div class="mini">${esc(e.b)}</div>${meta?`<div class="mini">${esc(meta)}</div>`:""}${n?`<div class="mini" style="color:var(--grn)">มีแล้ว ×${n}</div>`:""}</div>
+  ${my?`<button class="x" onclick="delMy(${i})" style="${pcat==k+i?"font-size:13px;color:#fff;background:var(--red);border-radius:8px;padding:6px 8px":""}">${pcat==k+i?"ยืนยันลบ":"×"}</button>`:""}
+  <button class="add" ${full?"disabled":""} onclick="addCat(${my},${i})">เพิ่ม</button></div>`}).join("")}
+ <div id="cm" class="mini" style="margin-top:8px">${full?"ช่องกระเป๋าเต็ม":""}</div></div>${form}`}
+let bkMsg="",bkText="";
+let exSel={},impList=null,impSel={},impCat=null;
+const exs=()=>A.chars.filter(c=>exSel[c.id]!==false);
+const bkJson=()=>JSON.stringify({app:"dnd-companion",ver:2,chars:exs(),cat:A.cat});
+function dl(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}try{const b=new Blob([bkJson()],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");
+ a.href=u;a.download="dnd-characters-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+ bkMsg="สั่งบันทึกไฟล์แล้ว ถ้าไม่มีไฟล์โผล่ในที่ดาวน์โหลด ให้ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}catch(e){bkMsg="บันทึกไฟล์ไม่ได้ ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}
+ render()}
+function cp(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}bkText=bkJson();render();const ta=document.getElementById("bk");let ok=false;
+ try{ta.focus();ta.select();ok=document.execCommand("copy")}catch(e){}
+ if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(bkText).then(()=>{ok=true;note("คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือส่งเข้าอีกเครื่อง")}).catch(()=>{})}
+ note(ok?"คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือส่งเข้าอีกเครื่อง":"กดค้างในกล่องข้อความแล้วเลือก \"คัดลอกทั้งหมด\" ด้วยตัวเอง")}
+function note(t){bkMsg=t;const e=document.getElementById("bkm");if(e)e.textContent=t}
+function clean(c){const d=def(),num=(a,b)=>Array.isArray(a)&&a.length==2&&a.every(x=>Number.isFinite(x))?a.map(Math.round):b;
+ const lst=a=>Array.isArray(a)?a.filter(x=>x&&typeof x=="object").map(cleanE).slice(0,200):[];
+ const st={};ST.forEach(k=>{const v=Number(c.st&&c.st[k]);st[k]=Number.isFinite(v)?Math.max(0,Math.min(99,Math.round(v))):d.st[k]});
+ const k=Object.assign(d,{id:String(c.id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(c.name==null?"":c.name).slice(0,60),
+  img:typeof c.img=="string"&&c.img.indexOf("data:image/")==0?c.img:"",hp:num(c.hp,d.hp),mp:num(c.mp,d.mp),st,
+  lv:Math.max(1,Math.min(99,Math.round(Number(c.lv))||1)),cap:Math.max(1,Math.min(99,Math.round(Number(c.cap))||10)),ab:lst(c.ab),mg:lst(c.mg),buff:lst(c.buff),bag:lst(c.bag),v:3});
+ if((Number(c.v)||0)<3&&k.mp[1]==5)k.mp[1]=20;
+ ["hp","mp"].forEach(q=>{k[q][1]=Math.max(1,k[q][1]);k[q][0]=Math.max(0,Math.min(k[q][0],mx(k,q)))});k.cap=Math.max(k.cap,k.bag.length);return k}
+function imp(txt){
+ try{const d=JSON.parse(txt),arr=Array.isArray(d)?d:d&&Array.isArray(d.chars)?d.chars:d&&d.st?[d]:null;if(!arr)throw 0;
+  const list=arr.filter(c=>c&&typeof c=="object").map(clean);
+  const ic={ab:[],mg:[],buff:[],bag:[]};if(d&&!Array.isArray(d)&&d.cat&&typeof d.cat=="object")Object.keys(ic).forEach(k=>{if(Array.isArray(d.cat[k]))ic[k]=d.cat[k].filter(x=>x&&typeof x=="object").map(cleanE).filter(e=>e.a).slice(0,200)});
+  const cn=Object.values(ic).reduce((a,x)=>a+x.length,0);if(!list.length&&!cn)throw 0;impList=list;impCat=cn?ic:null;impSel={};bkMsg=""}
+ catch(e){impList=null;impCat=null;bkMsg="นำเข้าไม่ได้: ข้อมูลไม่ถูกต้อง ตรวจว่าวางครบทั้งก้อน"}render()}
+function impGo(){let n=0,u=0;
+ impList.forEach(k=>{if(impSel[k.id]===false)return;const i=A.chars.findIndex(x=>x.id==k.id);if(i>=0){A.chars[i]=k;u++}else{A.chars.push(k);n++}});
+ let ca=0;if(impCat)Object.keys(impCat).forEach(k=>impCat[k].forEach(e=>{if(!A.cat[k].some(x=>x.a==e.a&&x.b==e.b&&String(x.d)==String(e.d)&&x.u==e.u)){A.cat[k].push(e);ca++}}));
+ if(!n&&!u&&!ca){bkMsg="ยังไม่ได้เลือกตัวละครที่จะนำเข้า";render();return}
+ S=A.chars.find(x=>x.id==A.cur)||null;if(!S)A.cur=null;save();impList=null;bkMsg=`นำเข้าสำเร็จ: เพิ่มใหม่ ${n} ตัว · อัปเดตของเดิม ${u} ตัว`+(ca?` · คลังของฉันเพิ่ม ${ca} รายการ`:"");impCat=null;render()}
+function impFile(el){const f=el.files[0];if(!f)return;if(f.size>8e6){bkMsg="ไฟล์ใหญ่เกินไป";render();return}
+ const r=new FileReader();r.onload=()=>imp(r.result);r.onerror=()=>{bkMsg="อ่านไฟล์ไม่ได้";render()};r.readAsText(f)}
+function listPage(){
+ return `<div class="card"><h3>เลือกตัวละคร</h3>${A.chars.length?"":'<div class="mini">ยังไม่มีตัวละคร กดปุ่มด้านล่างเพื่อสร้าง</div>'}
+ ${A.chars.map(c=>`<div class="row" style="margin-bottom:10px"><div class="pic" style="width:56px;height:56px;border-radius:10px;${c.img?`background-image:url(${c.img})`:""}" onclick="openC('${c.id}')">${c.img?"":"?"}</div>
+ <div style="flex:1;cursor:pointer" onclick="openC('${c.id}')"><b>${esc(c.name||"(ไม่มีชื่อ)")}</b><div class="mini">HP ${c.hp[0]}/${mx(c,"hp")} · MP ${c.mp[0]}/${mx(c,"mp")}${A.cur==c.id?" · ตัวที่เลือกอยู่":""}</div></div>
+ <button class="x" style="${pend==c.id?"font-size:14px;color:#fff;background:var(--red);border-radius:8px;padding:6px 10px":""}" onclick="delC('${c.id}')">${pend==c.id?"ยืนยันลบ":"×"}</button></div>`).join("")}
+ <button class="add" onclick="newC()">+ สร้างตัวละครใหม่</button></div>
+ <div class="card"><h3>สำรอง / นำเข้าตัวละคร</h3>
+ ${A.chars.length?`<div class="mini" style="margin-bottom:6px">เลือกตัวละครที่จะสำรอง</div>${A.chars.map(c=>`<label class="row chk"><input type="checkbox" ${exSel[c.id]!==false?"checked":""} onchange="exSel['${c.id}']=this.checked"><span>${esc(c.name||"(ไม่มีชื่อ)")} · Lv ${c.lv}</span></label>`).join("")}`:'<div class="mini">ยังไม่มีตัวละครให้สำรอง</div>'}
+ <div class="row"><button class="add" style="flex:1" onclick="dl()">บันทึกเป็นไฟล์</button><button class="add" style="flex:1" onclick="cp()">คัดลอกข้อความ</button></div>
+ ${bkText?`<textarea id="bk" class="ta" readonly>${esc(bkText)}</textarea>`:""}
+ <label class="add" style="display:block;text-align:center;cursor:pointer;margin-top:10px">เลือกไฟล์นำเข้า<input type="file" accept=".json,application/json,text/plain" hidden onchange="impFile(this)"></label>
+ <textarea id="imp" class="ta" placeholder="หรือวางข้อความสำรองที่นี่"></textarea>
+ <button class="add" onclick="imp(document.getElementById('imp').value)">ตรวจข้อมูลที่จะนำเข้า</button>
+ ${impList?`<div class="card" style="margin:10px 0 0"><b>เลือกตัวละครที่จะนำเข้า</b>${impCat?`<div class="mini">มีรายการในคลังของฉันด้วย ${Object.values(impCat).reduce((a,x)=>a+x.length,0)} รายการ จะรวมเข้าให้เมื่อกดนำเข้า</div>`:""}<div style="margin-top:8px">${impList.map(k=>`<label class="row chk"><input type="checkbox" ${impSel[k.id]!==false?"checked":""} onchange="impSel['${k.id}']=this.checked"><span>${esc(k.name||"(ไม่มีชื่อ)")} · Lv ${k.lv}${A.chars.some(x=>x.id==k.id)?' <span class="mini">(มีในเครื่องแล้ว จะถูกอัปเดตทับ)</span>':""}</span></label>`).join("")}</div>
+ <div class="row"><button class="add" style="flex:1" onclick="impGo()">นำเข้าที่เลือก</button><button class="sm" style="width:auto;padding:0 12px;font-size:14px" onclick="impList=null;render()">ยกเลิก</button></div></div>`:""}
+ <div id="bkm" class="mini" style="margin-top:8px">${esc(bkMsg)}</div></div>`}
+function sheetPage(){const tot=ST.reduce((a,k)=>a+S.st[k]-5,0);
+ return `<button class="add" style="margin-bottom:10px" onclick="go(0)">← เลือกตัวละคร</button><div class="card"><div class="top">
+ <div class="pc"><label class="pic" style="${S.img?`background-image:url(${S.img})`:""}">${S.img?"":"แตะเพื่อใส่รูป"}<input type="file" accept="image/*" hidden onchange="pic(this)"></label>
+ <div class="lv"><button class="sm" onclick="lvl(-1)">−</button><b>Lv ${S.lv}</b><button class="sm" onclick="lvl(1)">+</button></div></div>
+ <div class="bars"><input value="${esc(S.name)}" placeholder="ชื่อตัวละคร" onchange="S.name=this.value;save()">
+ <div class="row mx"><label class="mini">HP พื้นฐาน<input type="number" inputmode="numeric" min="1" value="${S.hp[1]}" onchange="setMax('hp',this.value)"></label><label class="mini">MP พื้นฐาน<input type="number" inputmode="numeric" min="1" value="${S.mp[1]}" onchange="setMax('mp',this.value)"></label></div></div></div>
+ <div class="bars" style="margin-top:12px"><div class="row stp"><span class="mini">กดปุ่ม − / + ทีละ</span><input type="number" inputmode="numeric" min="1" value="${dp.p||1}" onchange="setP(this.value)">${[1,5,10].map(n=>`<button class="sm ch ${(dp.p||1)==n?"on":""}" onclick="setP(${n})">${n}</button>`).join("")}</div>${bar("hp","HP","var(--grn)")}${bar("mp","MP","var(--mp)")}</div>
+ <div class="mini" style="margin-top:8px">HP Max ${mx(S,"hp")} = พื้นฐาน ${S.hp[1]} + เลเวล ${lb(S)} + CON ${2*bn(S,"CON")}<br>MP Max ${mx(S,"mp")} = พื้นฐาน ${S.mp[1]} + เลเวล ${lb(S)} + INT ${10*bn(S,"INT")}</div></div>
+ <div class="card"><h3>สเตตัส <span class="mini">· พื้นฐาน 5 · เพิ่มไปรวม ${sg(tot)}</span></h3><div class="grid">${ST.map(k=>{const d=S.st[k]-5;return `<div class="stat"><small>${k}</small>
+ <div class="v">${S.st[k]}</div><div class="m" style="color:${d>0?"var(--grn)":d<0?"var(--red)":"var(--mut)"}">เพิ่ม ${sg(d)}</div>
+ ${BT[k](bn(S,k))?`<div class="mini" style="font-size:11px">${BT[k](bn(S,k))}</div>`:""}<div class="mini" style="font-size:11px">เช็ก ${sg(ck(S,k))}</div>
+ <div class="btns"><button class="sm" onclick="stp('${k}',-1)">−</button><button class="sm" onclick="stp('${k}',1)">+</button></div></div>`}).join("")}</div><div class="mini" style="margin-top:8px">ทุก 3 แต้มที่เพิ่มจากพื้นฐาน 5 = โบนัส 1 ขั้น · รวม: ดาเมจ +${bn(S,"STR")+bn(S,"DEX")} (STR ${bn(S,"STR")} + DEX ${bn(S,"DEX")}) · HP Max +${2*bn(S,"CON")} · MP Max +${10*bn(S,"INT")} </div><div class="mini" style="margin-top:4px">โบนัสทอยเช็ก (นับจากค่าสเตตัสจริง: STR/INT ทุก 4 · DEX/CON/WIS/CHA ทุก 3 · ค่าต่ำกว่า 6 ได้ −1): ${ST.map(k=>k+" "+sg(ck(S,k))).join(" · ")}</div></div>
+ ${list("ab","ความสามารถ","ชื่อสกิล/ความสามารถ",true)}
+ ${(()=>{const di=Math.max(0,S.st.INT-5),dw=Math.max(0,S.st.WIS-5),a=Math.floor(di/6),w=Math.floor(dw/6);return list("mg","เวทมนต์","ชื่อเวท",true,null,`<div class="mini" style="margin-bottom:8px">ทุก 6 แต้มที่เพิ่มของ INT หรือ WIS = 1 ช่องเวท<br>INT เพิ่ม ${di} → ${a} ช่อง · WIS เพิ่ม ${dw} → ${w} ช่อง · รวม ${a+w} ช่อง (ใช้อยู่ ${S.mg.length}) · แค่แสดงไว้ ไม่จำกัดการเพิ่ม</div>`)})()}
+ ${list("buff","Buff","ชื่อ buff",true)}
+ ${list("bag","กระเป๋า","ชื่อไอเทม",true,true)}`}
+function pic(el){const f=el.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;
+  const s=Math.min(im.width,im.height),x=(im.width-s)/2,y=(im.height-s)/2;c.getContext("2d").drawImage(im,x,y,s,s,0,0,240,240);
+  S.img=c.toDataURL("image/jpeg",.8);save();render()};im.src=r.result};r.readAsDataURL(f)}
+render();
+</script>
+</body>
+</html>
