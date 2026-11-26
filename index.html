@@ -52,7 +52,7 @@ button.add{border:0;border-radius:10px;background:var(--blue);color:#fff;padding
 .ctl select{flex:1;max-width:60%}
 .seg{display:flex}.seg button{flex:1;border:0;padding:10px 0;background:var(--bd);color:var(--tx);font-size:14px}
 .seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--blue);color:#fff}
-.step{display:flex;align-items:center;gap:6px}.step input{width:56px;text-align:center}.step b{min-width:36px;text-align:center}
+.step{display:flex;align-items:center;gap:6px}.step input{width:64px;text-align:center}.step b{min-width:36px;text-align:center}
 .sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.sw i{width:28px;height:28px;border-radius:50%;border:3px solid transparent}.sw i.on{border-color:var(--tx)}
 .stat{min-width:0;padding:8px 6px}.stat .btns{display:flex;gap:4px;margin-top:4px}.stat .btns .sm{flex:1;width:auto;min-width:0;height:34px}
 .bar .sm{flex:none}
@@ -75,7 +75,7 @@ button.add{border:0;border-radius:10px;background:var(--blue);color:#fff;padding
 <body>
 <main id="app"></main>
 <div id="toast"></div>
-<nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" onclick="go(2)">ตัวละคร</button></nav>
+<nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" class="on" onclick="go(2)">ตัวละคร</button></nav>
 <script>
 const K="dnd-app-v2",ST=["STR","DEX","CON","INT","WIS","CHA"];
 const def=()=>({id:"",name:"",img:"",hp:[10,10],mp:[20,20],st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:3,ab:[],mg:[],buff:[],bag:[]});
@@ -103,18 +103,26 @@ const savep=()=>{try{localStorage.setItem("dnd-dice-v1",JSON.stringify(dp))}catc
 const PAL=[[205,24,30],[30,90,200],[30,140,70],[130,60,190],[70,70,80],[225,115,20]];
 function dicePage(){
  return `<div class="dice"><canvas id="cv" width="440" height="440"></canvas>
+ <div id="dinfo" class="mini" style="margin-top:-12px;min-height:18px;text-align:center"></div>
  <button class="roll" onclick="roll()">ทอย</button>
  <div id="tot" class="tot"></div>
  <div class="card ctl">
  <div class="r wide"><span>ชนิดเต๋า</span><div class="seg">${DT.map(t=>`<button class="${dp.t==t?"on":""}" onclick="setT('${t}')">${t=="mom"?"MoM":"d"+t}</button>`).join("")}</div></div>
- ${dp.t=="mom"?`<div class="mini" style="margin-bottom:10px">เต๋า Mansions of Madness 8 หน้า: <b style="color:#f2b100">★</b> สำเร็จ ×3 · 🔍 สืบสวน ×2 · <b style="color:#e02020">✕</b> ว่าง ×3 (ใช้ Clue เปลี่ยน 🔍 เป็น <b style="color:#f2b100">★</b> ได้) จำนวนที่ตั้งคือจำนวนเต๋าที่ทอยพร้อมกัน</div>`:""}<div class="r"><span>จำนวนครั้งที่ทอย</span><div class="step"><button class="sm" onclick="setQ(dp.q-1)">−</button><input type="number" inputmode="numeric" min="1" max="10" value="${dp.q}" onchange="setQ(parseInt(this.value)||1)"><button class="sm" onclick="setQ(dp.q+1)">+</button></div></div>
+ ${dp.t=="mom"?`<div class="mini" style="margin-bottom:10px;line-height:1.5"><b>ชุดเต๋า Mansions of Madness 5 ลูก (8 หน้า สัดส่วนต่างกัน):</b><br>
+ • <b>ลูก #1 (แม่นยำ):</b> <b style="color:#f2b100">★</b>×4 · 🔍×2 · <b style="color:#e02020">✕</b>×2<br>
+ • <b>ลูก #2 (สืบสวน):</b> <b style="color:#f2b100">★</b>×3 · 🔍×3 · <b style="color:#e02020">✕</b>×2<br>
+ • <b>ลูก #3 (สมดุล):</b> <b style="color:#f2b100">★</b>×3 · 🔍×2 · <b style="color:#e02020">✕</b>×3<br>
+ • <b>ลูก #4 (เสี่ยงดวง):</b> <b style="color:#f2b100">★</b>×2 · 🔍×3 · <b style="color:#e02020">✕</b>×3<br>
+ • <b>ลูก #5 (ท้าทาย):</b> <b style="color:#f2b100">★</b>×2 · 🔍×2 · <b style="color:#e02020">✕</b>×4<br>
+ <span style="opacity:.85">* สุ่มหยิบจากทั้ง 5 ลูกโดยไม่ซ้ำลูกเดิมจนกว่าจะครบชุด (ไม่จำกัดจำนวนเต๋า)</span></div>`:""}
+ <div class="r"><span>จำนวนครั้งที่ทอย</span><div class="step"><button class="sm" onclick="setQ(dp.q-1)">−</button><input type="number" inputmode="numeric" min="1" value="${dp.q}" onchange="setQ(parseInt(this.value)||1)"><button class="sm" onclick="setQ(dp.q+1)">+</button></div></div>
  ${S&&dp.t!="mom"?`<div class="r"><span>ทอยเช็กด้วย</span><select onchange="bonus=this.value;render()"><option value="">ไม่ใช้</option>${ST.map(k=>`<option value="${k}" ${bonus==k?"selected":""}>${k} (${sg(ck(S,k))})</option>`).join("")}</select></div>`:""}
  <div class="r"><span>สีเต๋า</span><div class="sw">${PAL.map((c,i)=>`<i class="${dp.c==i?"on":""}" style="background:rgb(${c})" onclick="setC(${i})"></i>`).join("")}</div></div>
  </div>
  <div class="hist">${hist.map(h=>`<span>${h}</span>`).join("")}</div>
  ${hist.length?`<button class="add" onclick="hist=[];render()">ล้างประวัติการทอย</button>`:""}</div>`}
-function setT(t){dp.t=t=="mom"?t:+t;last=null;Mcur=null;savep();render()}
-function setQ(n){dp.q=Math.max(1,Math.min(10,n));savep();render()}
+function setT(t){dp.t=t=="mom"?t:+t;last=null;Mcur=null;if(t=="mom")setMomProfile(0);savep();render()}
+function setQ(n){dp.q=Math.max(1,n);savep();render()}
 function setC(i){dp.c=i;savep();render()}
 /* ---- เต๋า 3D ครบชุด D&D วาดเองด้วย canvas: d4 d6 d8 d10 d12 d20 ---- */
 const sub=(a,b)=>a.map((x,i)=>x-b[i]);
@@ -153,10 +161,55 @@ const DIE={
 (()=>{const F=DIE[20].F,seen=new Set(),ord=[1,13,7,19,5,15,9,17,3,11];let k=0;
  F.forEach((f,i)=>{if(seen.has(i))return;const j=F.findIndex(g=>g.nrm.every((x,q)=>Math.abs(x+f.nrm[q])<1e-6));
   f.n=ord[k];F[j].n=21-ord[k];k++;seen.add(i);seen.add(j)})})();
+
+/* ---- เต๋า MoM 5 ลูก 8 หน้า สัดส่วนแตกต่างกัน (S=สำเร็จ, C=สืบสวน, B=ว่าง) ---- */
+const MOM_SETS=[
+ {name:"ลูก #1 (แม่นยำ)",faces:["S","C","S","S","B","S","C","B"]},   // ★4 🔍2 ✕2
+ {name:"ลูก #2 (สืบสวน)",faces:["S","C","B","S","C","S","C","B"]},   // ★3 🔍3 ✕2
+ {name:"ลูก #3 (สมดุล)",faces:["S","C","B","S","B","S","C","B"]},    // ★3 🔍2 ✕3
+ {name:"ลูก #4 (เสี่ยงดวง)",faces:["S","C","B","C","B","S","C","B"]}, // ★2 🔍3 ✕3
+ {name:"ลูก #5 (ท้าทาย)",faces:["S","C","B","B","B","S","C","B"]}    // ★2 🔍2 ✕4
+];
 DIE.mom=mkDie([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]],[1,2,3,4,5,6,7,8],"v");
-DIE.mom.F.forEach((f,k)=>f.s=["S","C","B","S","B","S","C","B"][k]);
+function setMomProfile(idx){
+ const prof=MOM_SETS[idx]||MOM_SETS[2];
+ DIE.mom.F.forEach((f,k)=>f.s=prof.faces[k]);
+}
+setMomProfile(0);
+
+// ฟังก์ชันสุ่มหยิบเต๋าจาก 5 ลูกโดยไม่ซ้ำลูกเดิมจนกว่าจะครบทั้งชุด (Bag Shuffle)
+function pickMomPool(count){
+ const pool=[];
+ let lastIdx=-1;
+ while(pool.length<count){
+  const bag=[0,1,2,3,4];
+  for(let i=bag.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [bag[i],bag[j]]=[bag[j],bag[i]];
+  }
+  // ป้องกันไม่ให้ลูกแรกของถุงใหม่ ซ้ำกับลูกสุดท้ายของถุงก่อนหน้า
+  if(bag[0]===lastIdx&&bag.length>1){
+   const swapIdx=1+Math.floor(Math.random()*(bag.length-1));
+   [bag[0],bag[swapIdx]]=[bag[swapIdx],bag[0]];
+  }
+  for(const idx of bag){
+   if(pool.length<count){
+    pool.push(idx);
+    lastIdx=idx;
+   }
+  }
+ }
+ return pool;
+}
+
 const SYMN={S:'<b style="color:#f2b100">★</b>',C:"🔍",B:'<b style="color:#e02020">✕</b>'},sides=t=>t=="mom"?8:t,tn=t=>t=="mom"?"MoM":"d"+t;
-const lab=(t,r)=>t=="mom"?SYMN[DIE.mom.F.find(f=>f.n==r).s]:r;
+const lab=(t,r,profIdx)=>{
+ if(t=="mom"){
+  const faces=(MOM_SETS[profIdx]||MOM_SETS[2]).faces;
+  return SYMN[faces[r-1]];
+ }
+ return r;
+};
 function sym(g,k,z){if(k=="S"){g.fillStyle="#ffd34d";g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?z*.2:z*.5;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill()}
  else if(k=="C"){g.lineWidth=z*.1;g.lineCap="round";g.beginPath();g.arc(-z*.08,-z*.08,z*.26,0,7);g.stroke();g.beginPath();g.moveTo(z*.12,z*.12);g.lineTo(z*.38,z*.38);g.stroke()}
  else if(k=="B"){g.strokeStyle="#ff3b30";g.lineWidth=z*.14;g.lineCap="round";const q=z*.26;g.beginPath();g.moveTo(-q,-q);g.lineTo(q,q);g.moveTo(q,-q);g.lineTo(-q,q);g.stroke()}}
@@ -192,18 +245,55 @@ function loop(ts){raf=0;if(!document.getElementById("cv"))return;
  else{draw(Mcur||target(DIE[dp.t].F.find(x=>x.n==last)),COL(last));return}
  raf=requestAnimationFrame(loop)}
 function startDice(){if(!raf)raf=requestAnimationFrame(loop)}
-function roll(){if(anim||seq)return;seq={n:dp.q,t:dp.t,res:[],bs:dp.t!="mom"&&S&&ST.includes(bonus)?bonus:"",b:0};
- seq.b=seq.bs?ck(S,seq.bs):0;nextDie()}
-function nextDie(){const r=1+Math.floor(Math.random()*sides(seq.t)),f=DIE[seq.t].F.find(x=>x.n==r);
- anim={t0:performance.now(),dur:seq.n>1?1000:1800,ax:[Math.random()-.5,Math.random()-.5,Math.random()-.5+.1],th:(3+Math.random()*3)*Math.PI,Rt:target(f),r};startDice()}
-function finish(r){seq.res.push(r);last=r;const t=document.getElementById("tot");
- const b=seq.b||0,L=seq.res.map(x=>seq.bs?`${x} ${sg(b)} = ${x+b}`:lab(seq.t,x));
+function roll(){if(anim||seq)return;
+ seq={
+  n:dp.q,
+  t:dp.t,
+  res:[],
+  bs:dp.t!="mom"&&S&&ST.includes(bonus)?bonus:"",
+  b:0,
+  momPool:dp.t=="mom"?pickMomPool(dp.q):[]
+ };
+ seq.b=seq.bs?ck(S,seq.bs):0;
+ nextDie();
+}
+function nextDie(){
+ const idx=seq.res.length;
+ let profIdx=0;
+ const infoEl=document.getElementById("dinfo");
+ if(seq.t=="mom"){
+  profIdx=seq.momPool[idx];
+  setMomProfile(profIdx);
+  if(infoEl)infoEl.textContent=`กำลังทอยลูกที่ ${idx+1}/${seq.n} · ${MOM_SETS[profIdx].name}`;
+ }else{
+  if(infoEl)infoEl.textContent=seq.n>1?`กำลังทอยลูกที่ ${idx+1}/${seq.n}`:"";
+ }
+ const r=1+Math.floor(Math.random()*sides(seq.t)),f=DIE[seq.t].F.find(x=>x.n==r);
+ // ปรับความเร็วหมุนตามจำนวนเต๋า ถ้ายิ่งเยอะยิ่งหมุนเร็วขึ้น
+ const dur=seq.n>15?250:seq.n>5?550:seq.n>1?900:1600;
+ anim={t0:performance.now(),dur,ax:[Math.random()-.5,Math.random()-.5,Math.random()-.5+.1],th:(3+Math.random()*3)*Math.PI,Rt:target(f),r,profIdx};
+ startDice();
+}
+function finish(r){
+ const idx=seq.res.length;
+ const profIdx=seq.t=="mom"?seq.momPool[idx]:0;
+ seq.res.push({r,profIdx});
+ last=r;
+ const t=document.getElementById("tot");
+ const b=seq.b||0,L=seq.res.map(x=>seq.bs?`${x.r} ${sg(b)} = ${x.r+b}`:lab(seq.t,x.r,x.profIdx));
  if(seq.res.length<seq.n){if(t)t.innerHTML=L.join(" · ");nextDie();return}
  let line=L.join(" · "),h=L.join(", ");
- if(seq.t=="mom"&&seq.n>1){const c=k=>L.filter(x=>x==SYMN[k]).length;line=h=`${SYMN.S} ${c("S")} · ${SYMN.C} ${c("C")} · ${SYMN.B} ${c("B")}`}
+ if(seq.t=="mom"&&seq.n>1){
+  const c=k=>L.filter(x=>x==SYMN[k]).length;
+  line=h=`${SYMN.S} ${c("S")} · ${SYMN.C} ${c("C")} · ${SYMN.B} ${c("B")}`;
+ }
+ const lastInfo=seq.t=="mom"?`ทอยครบ ${seq.n} ลูก (ลูกสุดท้าย: ${MOM_SETS[profIdx].name})`:"";
  hist.unshift(seq.n>1?`${tn(seq.t)}${seq.bs?" "+seq.bs:""} ×${seq.n}: ${h}`:`${tn(seq.t)}${seq.bs?" "+seq.bs:""}: ${h}`);hist=hist.slice(0,20);
- seq=null;render();document.getElementById("tot").innerHTML=line;
- if(navigator.vibrate)navigator.vibrate(40)}
+ seq=null;render();
+ document.getElementById("tot").innerHTML=line;
+ if(lastInfo&&document.getElementById("dinfo"))document.getElementById("dinfo").textContent=lastInfo;
+ if(navigator.vibrate)navigator.vibrate(40);
+}
 const bn=(c,k)=>Math.floor(Math.max(0,c.st[k]-5)/3);
 const CHK={STR:4,DEX:3,CON:3,INT:4,WIS:3,CHA:3};
 const ck=(c,k)=>Math.floor(c.st[k]/CHK[k])+(c.st[k]<6?-1:0);
