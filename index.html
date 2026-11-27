@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>D&D Companion v1.6.0</title>
+<title>D&D Companion v1.7.0</title>
 <style>
 :root{--bg:#f4f1ec;--card:#fff;--tx:#1d1b18;--mut:#6b655d;--bd:#ddd6cb;--red:#c0161b;--blue:#0b4aa8;--grn:#2f8f4e;--mp:#2d7fd6;--gold:#d49400;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mut:#9d968b;--bd:#37322a;color-scheme:dark}}
@@ -30,7 +30,7 @@ button.add:disabled{opacity:.4}
 .hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;color:var(--mut)}
 .hist span{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:3px 9px}
 .top{display:flex;gap:12px}
-.pic{width:92px;height:92px;border-radius:14px;background:#38b6ff;color:#06354f;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;overflow:hidden;flex:none;background-size:cover;background-position:center}
+.pic{width:92px;height:92px;border-radius:14px;background:#38b6ff;color:#06354f;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;overflow:hidden;flex:none;background-size:cover;background-position:center;border:3px solid transparent}
 .bars{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .bar{display:flex;align-items:center;gap:6px}
 .bar b{width:26px;font-size:13px}
@@ -55,7 +55,7 @@ button.add:disabled{opacity:.4}
 .seg{display:flex}.seg button{flex:1;border:0;padding:10px 0;background:var(--bd);color:var(--tx);font-size:14px}
 .seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--blue);color:#fff}
 .step{display:flex;align-items:center;gap:6px}.step input{width:64px;text-align:center}.step b{min-width:28px;text-align:center}
-.sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.sw i{width:28px;height:28px;border-radius:50%;border:3px solid transparent}.sw i.on{border-color:var(--tx)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.sw i{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw i.on{border-color:var(--tx)}
 .stat{min-width:0;padding:8px 6px}.stat .btns{display:flex;gap:4px;margin-top:4px}.stat .btns .sm{flex:1;width:auto;min-width:0;height:34px}
 .bar .sm{flex:none}
 .hist{width:100%}.r.wide{flex-wrap:wrap}.r.wide .seg{width:100%}
@@ -88,6 +88,7 @@ button.add:disabled{opacity:.4}
 .auto-box.weak{border-left-color:#e67e22}
 .auto-box.crit{border-left-color:var(--red)}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--bd);margin-right:4px}
+.fac-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff;margin-right:4px}
 .ver-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mut);cursor:pointer}
 .gold-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .gold-val{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700;color:var(--gold)}
@@ -101,8 +102,9 @@ button.add:disabled{opacity:.4}
 <div id="toast"></div>
 <nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" class="on" onclick="go(2)">ตัวละคร</button></nav>
 <script>
-const APP_VER="1.6.0";
+const APP_VER="1.7.0";
 const CHANGELOG=[
+ {v:"1.7.0",d:"รองรับสเปก D&D Battle Map v1.7.1 เต็มรูปแบบ: เพิ่มการเลือกฝ่าย (Player/NPC/Enemy), อาชีพ (Class), สีขอบหมุด (Color), ส่งออกค่า ac และ def ระดับบนสุดของตัวละคร และรองรับการนำเข้า/ส่งออกข้ามแอปโดยไม่สูญเสียข้อมูล"},
  {v:"1.6.0",d:"ปรับหน้าตัวละครให้คลีนและอ่านง่ายขึ้น: แสดงเฉพาะชื่อรายการ คำอธิบาย และปุ่มกดใช้งาน/โจมตี ส่วนการสร้างและแก้ไขตั้งค่าทั้งหมด (ชื่อ เต๋า ผลบวก/ลบ) ย้ายไปรวมไว้ในหน้าคลัง"},
  {v:"1.5.1",d:"อัปเกรดระบบคำนวณอัตโนมัติให้ดึงค่า AC +X/-X, DEF +X/-X และ ดาเมจ/DMG +X/-X จากทุกหมวด (อุปกรณ์, ความสามารถ, และ Buff) รวมทั้งรองรับหลายค่าในช่องเดียว"},
  {v:"1.5.0",d:"เพิ่มแถบค่าพลังต่อสู้ (AC/DC เกราะกันตีโดน, DEF ลดดาเมจ, ค่าความแม่นยำ ATK และโบนัสดาเมจ), ปรับคลังอุปกรณ์แยก AC/DEF และเพิ่มระบบเทียบดาเมจเต็ม (ทะลุเกราะ) vs ดาเมจหลังหัก DEF เป้าหมายในหน้าเต๋า 3D"},
@@ -115,7 +117,16 @@ const CHANGELOG=[
 let showLog=false;
 
 const K="dnd-app-v2",ST=["STR","DEX","CON","INT","WIS","CHA"];
-const def=()=>({id:"",name:"",img:"",hp:[10,10],mp:[20,20],gold:0,acMod:0,defMod:0,st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:6,eq:[],ab:[],mg:[],buff:[],bag:[]});
+const FAC={
+ player:{label:"ผู้เล่น (Player)",short:"Player",color:"#10b981"},
+ npc:{label:"NPC / พันธมิตร",short:"NPC",color:"#3b82f6"},
+ enemy:{label:"ศัตรู (Enemy)",short:"Enemy",color:"#ef4444"}
+};
+const PIN_COLORS=["#10b981","#3b82f6","#ef4444","#f59e0b","#8b5cf6","#ec4899","#14b8a6","#64748b"];
+const getFac=f=>FAC[f]?f:"player";
+const getPinColor=c=>(c.color&&/^#[0-9a-fA-F]{6}$/.test(c.color))?c.color:FAC[getFac(c.faction)].color;
+
+const def=()=>({id:"",name:"",faction:"player",class:"",color:"",img:"",hp:[10,10],mp:[20,20],gold:0,acMod:0,defMod:0,st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:7,eq:[],ab:[],mg:[],buff:[],bag:[]});
 let A={chars:[],cur:null},S=null,page=1,last=null,hist=[],bonus="",actCtx=null,targetDef=0;
 try{const r=localStorage.getItem(K);if(r)A=JSON.parse(r);
  else{const o=localStorage.getItem("dnd-app-v1");if(o){const c=Object.assign(def(),JSON.parse(o),{id:"c1"});A={chars:[c],cur:"c1"}}}}catch(e){}
@@ -124,11 +135,14 @@ A.chars=(A.chars||[]).map(c=>{
  if(!c.v&&c.st&&ST.every(k=>c.st[k]==10))ST.forEach(k=>c.st[k]=5);
  if((c.v||0)<3&&c.mp&&c.mp[1]==5)c.mp[1]=20;
  return Object.assign(def(),c,{
+  faction:getFac(c.faction),
+  class:String(c.class||"").slice(0,40),
+  color:(c.color&&/^#[0-9a-fA-F]{6}$/.test(c.color))?c.color:"",
   gold:Math.max(0,Math.round(Number(c.gold)||0)),
   acMod:Math.max(-20,Math.min(50,Math.round(Number(c.acMod)||0))),
   defMod:Math.max(-20,Math.min(50,Math.round(Number(c.defMod)||0))),
   eq:Array.isArray(c.eq)?c.eq:[],
-  v:6
+  v:7
  })
 });
 S=A.chars.find(c=>c.id==A.cur)||null;if(!S)A.cur=null;
@@ -482,6 +496,9 @@ function adjAcMod(d){S.acMod=Math.max(-20,Math.min(50,(S.acMod||0)+d));save();re
 function adjDefMod(d){S.defMod=Math.max(-20,Math.min(50,(S.defMod||0)+d));save();render()}
 function setMax(k,v){v=parseInt(v);if(v>0){S[k][1]=v;S[k][0]=Math.min(S[k][0],mx(S,k));save()}render()}
 function stp(k,d){S.st[k]=Math.max(-10,Math.min(99,S.st[k]+d));["hp","mp"].forEach(q=>S[q][0]=Math.min(S[q][0],mx(S,q)));save();render()}
+function setFaction(f){S.faction=getFac(f);save();render()}
+function setPinColor(hex){S.color=hex;save();render()}
+
 const SIDES=[4,6,8,10,12,20];
 function cleanE(x){const n=Math.round(Number(x.d&&x.d[0])),sd=Math.round(Number(x.d&&x.d[1]));
  const e={a:String(x.a==null?"":x.a).slice(0,80),b:String(x.b==null?"":x.b).slice(0,160)};
@@ -755,26 +772,82 @@ function catPage(){
  <div id="cm" class="mini" style="margin-top:8px;color:var(--grn)">${full?"ช่องกระเป๋าเต็ม":""}</div></div>`;
 }
 
+/* ---- สำรอง / นำเข้าข้อมูล (รองรับสเปก D&D Battle Map v1.7.1 เต็มรูปแบบ) ---- */
 let bkMsg="",bkText="";
 let exSel={},impList=null,impSel={},impCat=null;
 const exs=()=>A.chars.filter(c=>exSel[c.id]!==false);
-const bkJson=()=>JSON.stringify({app:"dnd-companion",appVersion:APP_VER,ver:4,chars:exs().map(c=>({...c,combat:calcCombat(c),autoTraits:getAutoTraits(c)})),cat:A.cat});
+function packCharForExport(c){
+ const cb=calcCombat(c);
+ const autoTraits=getAutoTraits(c);
+ const out={
+  id:c.id,
+  name:c.name||`ตัวละคร Lv.${c.lv}`,
+  faction:getFac(c.faction),
+  lv:c.lv,
+  hp:[c.hp[0],c.hp[1]],
+  mp:[c.mp[0],c.mp[1]],
+  st:{...c.st},
+  ac:cb.ac,
+  def:cb.def,
+  gold:c.gold||0,
+  acMod:c.acMod||0,
+  defMod:c.defMod||0,
+  cap:c.cap,
+  eq:c.eq||[],
+  ab:c.ab||[],
+  mg:c.mg||[],
+  buff:c.buff||[],
+  bag:c.bag||[],
+  combat:cb,
+  autoTraits
+ };
+ if(c.class&&c.class.trim())out.class=c.class.trim();
+ if(c.color&&/^#[0-9a-fA-F]{6}$/.test(c.color))out.color=c.color;
+ if(c.img)out.img=c.img;
+ return out;
+}
+const bkJson=()=>JSON.stringify({app:"dnd-companion",appVersion:APP_VER,ver:2,chars:exs().map(packCharForExport),cat:A.cat});
+
 function dl(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}try{const b=new Blob([bkJson()],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");
  a.href=u;a.download="dnd-characters-v"+APP_VER+"-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
- bkMsg="สั่งบันทึกไฟล์แล้ว ถ้าไม่มีไฟล์โผล่ในที่ดาวน์โหลด ให้ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}catch(e){bkMsg="บันทึกไฟล์ไม่ได้ ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}
+ bkMsg="สั่งบันทึกไฟล์แล้ว (รองรับทั้ง D&D Companion และ D&D Battle Map v1.7.1)"}catch(e){bkMsg="บันทึกไฟล์ไม่ได้ ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}
  render()}
 function cp(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}bkText=bkJson();render();const ta=document.getElementById("bk");let ok=false;
  try{ta.focus();ta.select();ok=document.execCommand("copy")}catch(e){}
- if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(bkText).then(()=>{ok=true;note("คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือส่งเข้าอีกเครื่อง")}).catch(()=>{})}
- note(ok?"คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือส่งเข้าอีกเครื่อง":"กดค้างในกล่องข้อความแล้วเลือก \"คัดลอกทั้งหมด\" ด้วยตัวเอง")}
+ if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(bkText).then(()=>{ok=true;note("คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือนำเข้าใน Battle Map ได้ทันที")}).catch(()=>{})}
+ note(ok?"คัดลอกข้อความแล้ว เอาไปวางเก็บไว้หรือนำเข้าใน Battle Map ได้ทันที":"กดค้างในกล่องข้อความแล้วเลือก \"คัดลอกทั้งหมด\" ด้วยตัวเอง")}
 function note(t){bkMsg=t;const e=document.getElementById("bkm");if(e)e.textContent=t}
+
 function clean(c){const d=def(),num=(a,b)=>Array.isArray(a)&&a.length==2&&a.every(x=>Number.isFinite(x))?a.map(Math.round):b;
  const lst=a=>Array.isArray(a)?a.filter(x=>x&&typeof x=="object").map(cleanE).slice(0,200):[];
  const st={};ST.forEach(k=>{const v=Number(c.st&&c.st[k]);st[k]=Number.isFinite(v)?Math.max(-10,Math.min(99,Math.round(v))):d.st[k]});
- const k=Object.assign(d,{id:String(c.id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(c.name==null?"":c.name).slice(0,60),
-  img:typeof c.img=="string"&&c.img.indexOf("data:image/")==0?c.img:"",hp:num(c.hp,d.hp),mp:num(c.mp,d.mp),gold:Math.max(0,Math.min(9999999,Math.round(Number(c.gold)||0))),
-  acMod:Math.max(-20,Math.min(50,Math.round(Number(c.acMod)||0))),defMod:Math.max(-20,Math.min(50,Math.round(Number(c.defMod)||0))),st,
-  lv:Math.max(1,Math.min(99,Math.round(Number(c.lv))||1)),cap:Math.max(1,Math.min(99,Math.round(Number(c.cap))||10)),eq:lst(c.eq),ab:lst(c.ab),mg:lst(c.mg),buff:lst(c.buff),bag:lst(c.bag),v:6});
+ const k=Object.assign(d,{
+  id:String(c.id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  name:String(c.name==null?"":c.name).slice(0,60),
+  faction:getFac(c.faction),
+  class:String(c.class==null?"":c.class).slice(0,40),
+  color:(typeof c.color=="string"&&/^#[0-9a-fA-F]{6}$/.test(c.color))?c.color:"",
+  img:typeof c.img=="string"&&c.img.indexOf("data:image/")==0?c.img:"",
+  hp:num(c.hp,d.hp),mp:num(c.mp,d.mp),
+  gold:Math.max(0,Math.min(9999999,Math.round(Number(c.gold)||0))),
+  acMod:Math.max(-20,Math.min(50,Math.round(Number(c.acMod)||0))),
+  defMod:Math.max(-20,Math.min(50,Math.round(Number(c.defMod)||0))),
+  st,
+  lv:Math.max(1,Math.min(99,Math.round(Number(c.lv))||1)),
+  cap:Math.max(1,Math.min(99,Math.round(Number(c.cap))||10)),
+  eq:lst(c.eq),ab:lst(c.ab),mg:lst(c.mg),buff:lst(c.buff),bag:lst(c.bag),v:7
+ });
+ /* กรณีนำเข้าจาก Map ที่แก้ค่า ac ไว้โดยตรง แต่ไม่มี acMod ให้คำนวณส่วนต่างเก็บเข้า acMod */
+ if(c.ac!=null&&c.acMod==null&&Number.isFinite(Number(c.ac))){
+  const baseAc=calcCombat(k).ac;
+  const diff=Math.round(Number(c.ac))-baseAc;
+  if(diff!==0)k.acMod=Math.max(-20,Math.min(50,diff));
+ }
+ if(c.def!=null&&c.defMod==null&&Number.isFinite(Number(c.def))){
+  const baseDef=calcCombat(k).def;
+  const diff=Math.round(Number(c.def))-baseDef;
+  if(diff!==0)k.defMod=Math.max(-20,Math.min(50,diff));
+ }
  if((Number(c.v)||0)<3&&k.mp[1]==5)k.mp[1]=20;
  ["hp","mp"].forEach(q=>{k[q][1]=Math.max(1,k[q][1]);k[q][0]=Math.max(0,Math.min(k[q][0],mx(k,q)))});k.cap=Math.max(k.cap,k.bag.length);return k}
 function imp(txt){
@@ -798,18 +871,19 @@ function listPage(){
  </div>
  ${showLog?`<div class="card" style="background:var(--bg)"><h3>ประวัติการอัปเดต (Changelog)</h3>${CHANGELOG.map(x=>`<div style="margin-bottom:8px"><b>v${x.v}</b><div class="mini" style="color:var(--tx);opacity:.85">${x.d}</div></div>`).join("")}</div>`:""}
  <div class="card"><h3>เลือกตัวละคร</h3>${A.chars.length?"":'<div class="mini">ยังไม่มีตัวละคร กดปุ่มด้านล่างเพื่อสร้าง</div>'}
- ${A.chars.map(c=>{const cb=calcCombat(c);return `<div class="row" style="margin-bottom:10px"><div class="pic" style="width:56px;height:56px;border-radius:10px;${c.img?`background-image:url(${c.img})`:""}" onclick="openC('${c.id}')">${c.img?"":"?"}</div>
- <div style="flex:1;cursor:pointer" onclick="openC('${c.id}')"><b>${esc(c.name||"(ไม่มีชื่อ)")}</b><div class="mini">Lv ${c.lv} · HP ${c.hp[0]}/${mx(c,"hp")} · MP ${c.mp[0]}/${mx(c,"mp")}<br>🛡️ AC ${cb.ac} · 🧱 DEF ${cb.def} · 🪙 ${c.gold||0} G${A.cur==c.id?" · เลือกอยู่":""}</div></div>
+ ${A.chars.map(c=>{const cb=calcCombat(c),fc=FAC[getFac(c.faction)],pc=getPinColor(c);return `<div class="row" style="margin-bottom:10px"><div class="pic" style="width:56px;height:56px;border-radius:10px;border-color:${pc};${c.img?`background-image:url(${c.img})`:""}" onclick="openC('${c.id}')">${c.img?"":"?"}</div>
+ <div style="flex:1;cursor:pointer" onclick="openC('${c.id}')"><span class="fac-pill" style="background:${fc.color}">${fc.short}</span><b>${esc(c.name||"(ไม่มีชื่อ)")}</b>${c.class?` <span class="mini">(${esc(c.class)})</span>`:""}<div class="mini">Lv ${c.lv} · HP ${c.hp[0]}/${mx(c,"hp")} · MP ${c.mp[0]}/${mx(c,"mp")}<br>🛡️ AC ${cb.ac} · 🧱 DEF ${cb.def} · 🪙 ${c.gold||0} G${A.cur==c.id?" · เลือกอยู่":""}</div></div>
  <button class="x" style="${pend==c.id?"font-size:14px;color:#fff;background:var(--red);border-radius:8px;padding:6px 10px":""}" onclick="delC('${c.id}')">${pend==c.id?"ยืนยันลบ":"×"}</button></div>`}).join("")}
  <button class="add" onclick="newC()">+ สร้างตัวละครใหม่</button></div>
- <div class="card"><h3>สำรอง / นำเข้าตัวละคร</h3>
- ${A.chars.length?`<div class="mini" style="margin-bottom:6px">เลือกตัวละครที่จะสำรอง</div>${A.chars.map(c=>`<label class="row chk"><input type="checkbox" ${exSel[c.id]!==false?"checked":""} onchange="exSel['${c.id}']=this.checked"><span>${esc(c.name||"(ไม่มีชื่อ)")} · Lv ${c.lv} (🪙 ${c.gold||0} G)</span></label>`).join("")}`:'<div class="mini">ยังไม่มีตัวละครให้สำรอง</div>'}
- <div class="row"><button class="add" style="flex:1" onclick="dl()">บันทึกเป็นไฟล์</button><button class="add" style="flex:1" onclick="cp()">คัดลอกข้อความ</button></div>
+ <div class="card"><h3>สำรอง / ส่งออกเข้า D&D Battle Map</h3>
+ <div class="mini" style="margin-bottom:8px">ไฟล์ที่บันทึกจากหน้านี้ใช้เปิดใน <b>D&D Battle Map v1.7.1</b> ได้ทันที (ส่งค่าพื้นฐาน HP/MP, ฝ่าย, สีหมุด, AC, DEF, สกิล และกระเป๋าครบถ้วน)</div>
+ ${A.chars.length?`${A.chars.map(c=>`<label class="row chk"><input type="checkbox" ${exSel[c.id]!==false?"checked":""} onchange="exSel['${c.id}']=this.checked"><span><span class="fac-pill" style="background:${FAC[getFac(c.faction)].color}">${FAC[getFac(c.faction)].short}</span>${esc(c.name||"(ไม่มีชื่อ)")} · Lv ${c.lv}</span></label>`).join("")}`:'<div class="mini">ยังไม่มีตัวละครให้สำรอง</div>'}
+ <div class="row"><button class="add" style="flex:1" onclick="dl()">บันทึกเป็นไฟล์ (.json)</button><button class="add" style="flex:1" onclick="cp()">คัดลอกข้อความ</button></div>
  ${bkText?`<textarea id="bk" class="ta" readonly>${esc(bkText)}</textarea>`:""}
- <label class="add" style="display:block;text-align:center;cursor:pointer;margin-top:10px">เลือกไฟล์นำเข้า<input type="file" accept=".json,application/json,text/plain" hidden onchange="impFile(this)"></label>
- <textarea id="imp" class="ta" placeholder="หรือวางข้อความสำรองที่นี่"></textarea>
+ <label class="add" style="display:block;text-align:center;cursor:pointer;margin-top:10px">เลือกไฟล์นำเข้า (จาก Companion / Battle Map)<input type="file" accept=".json,application/json,text/plain" hidden onchange="impFile(this)"></label>
+ <textarea id="imp" class="ta" placeholder="หรือวางข้อความ JSON ที่นี่"></textarea>
  <button class="add" onclick="imp(document.getElementById('imp').value)">ตรวจข้อมูลที่จะนำเข้า</button>
- ${impList?`<div class="card" style="margin:10px 0 0"><b>เลือกตัวละครที่จะนำเข้า</b>${impCat?`<div class="mini">มีรายการในคลังของฉันด้วย ${Object.values(impCat).reduce((a,x)=>a+x.length,0)} รายการ จะรวมเข้าให้เมื่อกดนำเข้า</div>`:""}<div style="margin-top:8px">${impList.map(k=>`<label class="row chk"><input type="checkbox" ${impSel[k.id]!==false?"checked":""} onchange="impSel['${k.id}']=this.checked"><span>${esc(k.name||"(ไม่มีชื่อ)")} · Lv ${k.lv}${A.chars.some(x=>x.id==k.id)?' <span class="mini">(มีในเครื่องแล้ว จะถูกอัปเดตทับ)</span>':""}</span></label>`).join("")}</div>
+ ${impList?`<div class="card" style="margin:10px 0 0"><b>เลือกตัวละครที่จะนำเข้า</b>${impCat?`<div class="mini">มีรายการในคลังของฉันด้วย ${Object.values(impCat).reduce((a,x)=>a+x.length,0)} รายการ จะรวมเข้าให้เมื่อกดนำเข้า</div>`:""}<div style="margin-top:8px">${impList.map(k=>`<label class="row chk"><input type="checkbox" ${impSel[k.id]!==false?"checked":""} onchange="impSel['${k.id}']=this.checked"><span><span class="fac-pill" style="background:${FAC[getFac(k.faction)].color}">${FAC[getFac(k.faction)].short}</span>${esc(k.name||"(ไม่มีชื่อ)")} · Lv ${k.lv}${A.chars.some(x=>x.id==k.id)?' <span class="mini">(มีในเครื่องแล้ว จะถูกอัปเดตทับ)</span>':""}</span></label>`).join("")}</div>
  <div class="row"><button class="add" style="flex:1" onclick="impGo()">นำเข้าที่เลือก</button><button class="sm" style="width:auto;padding:0 12px;font-size:14px" onclick="impList=null;render()">ยกเลิก</button></div></div>`:""}
  <div id="bkm" class="mini" style="margin-top:8px">${esc(bkMsg)}</div></div>`}
 
@@ -817,15 +891,30 @@ function sheetPage(){
  const tot=ST.reduce((a,k)=>a+S.st[k]-5,0);
  const autos=getAutoTraits(S);
  const cb=calcCombat(S);
+ const fc=getFac(S.faction);
+ const pc=getPinColor(S);
  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
   <button class="add" onclick="go(0)">← เลือกตัวละคร</button>
   <span class="mini">v${APP_VER}</span>
  </div>
  <div class="card"><div class="top">
- <div class="pc"><label class="pic" style="${S.img?`background-image:url(${S.img})`:""}">${S.img?"":"แตะเพื่อใส่รูป"}<input type="file" accept="image/*" hidden onchange="pic(this)"></label>
+ <div class="pc"><label class="pic" style="border-color:${pc};${S.img?`background-image:url(${S.img})`:""}">${S.img?"":"แตะเพื่อใส่รูป"}<input type="file" accept="image/*" hidden onchange="pic(this)"></label>
  <div class="lv"><button class="sm" onclick="lvl(-1)">−</button><b>Lv ${S.lv}</b><button class="sm" onclick="lvl(1)">+</button></div></div>
  <div class="bars"><input value="${esc(S.name)}" placeholder="ชื่อตัวละคร" onchange="S.name=this.value;save()">
+ <div class="row" style="margin-bottom:0">
+  <select style="flex:1" onchange="setFaction(this.value)">${Object.entries(FAC).map(([k,v])=>`<option value="${k}" ${fc==k?"selected":""}>${v.label}</option>`).join("")}</select>
+  <input style="flex:1" value="${esc(S.class||"")}" placeholder="อาชีพ (เช่น นักรบ, จอมเวท)" onchange="S.class=this.value;save()">
+ </div>
  <div class="row mx"><label class="mini">HP พื้นฐาน<input type="number" inputmode="numeric" min="1" value="${S.hp[1]}" onchange="setMax('hp',this.value)"></label><label class="mini">MP พื้นฐาน<input type="number" inputmode="numeric" min="1" value="${S.mp[1]}" onchange="setMax('mp',this.value)"></label></div></div></div>
+
+ <div class="row" style="justify-content:space-between;margin-top:10px;margin-bottom:0">
+  <span class="mini">สีขอบหมุดใน Map:</span>
+  <div class="sw">
+   <i class="${!S.color?"on":""}" title="ตามฝ่ายอัตโนมัติ" style="background:${FAC[fc].color}" onclick="setPinColor('')"></i>
+   ${PIN_COLORS.map(hex=>`<i class="${S.color==hex?"on":""}" style="background:${hex}" onclick="setPinColor('${hex}')"></i>`).join("")}
+  </div>
+ </div>
+
  <div class="bars" style="margin-top:12px"><div class="row stp"><span class="mini">กดปุ่ม − / + ทีละ</span><input type="number" inputmode="numeric" min="1" value="${dp.p||1}" onchange="setP(this.value)">${[1,5,10].map(n=>`<button class="sm ch ${(dp.p||1)==n?"on":""}" onclick="setP(${n})">${n}</button>`).join("")}</div>${bar("hp","HP","var(--grn)")}${bar("mp","MP","var(--mp)")}</div>
  <div class="mini" style="margin-top:8px">HP Max ${mx(S,"hp")} = พื้นฐาน ${S.hp[1]} + เลเวล ${lb(S)} + CON ${2*bn(S,"CON")}<br>MP Max ${mx(S,"mp")} = พื้นฐาน ${S.mp[1]} + เลเวล ${lb(S)} + INT ${10*bn(S,"INT")}</div></div>
 
