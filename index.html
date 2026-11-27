@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>D&D Companion v1.7.0</title>
+<title>D&D Companion v1.8.0</title>
 <style>
 :root{--bg:#f4f1ec;--card:#fff;--tx:#1d1b18;--mut:#6b655d;--bd:#ddd6cb;--red:#c0161b;--blue:#0b4aa8;--grn:#2f8f4e;--mp:#2d7fd6;--gold:#d49400;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mut:#9d968b;--bd:#37322a;color-scheme:dark}}
@@ -95,6 +95,8 @@ button.add:disabled{opacity:.4}
 .gold-val input{width:96px;text-align:center;font-weight:700;color:var(--gold);font-size:16px}
 .act-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--card);border:1px solid var(--blue);border-radius:10px;padding:8px 12px;font-size:13px}
 .dmg-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;display:inline-block;min-width:250px;max-width:100%}
+.fbox{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.fbox .row{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -102,8 +104,9 @@ button.add:disabled{opacity:.4}
 <div id="toast"></div>
 <nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" class="on" onclick="go(2)">ตัวละคร</button></nav>
 <script>
-const APP_VER="1.7.0";
+const APP_VER="1.8.0";
 const CHANGELOG=[
+ {v:"1.8.0",d:"อัปเกรดระบบเต๋า 3D: เพิ่มปุ่มทอยแบบ ได้เปรียบ / เสียเปรียบ (d20 2 ลูกเลือกสูง/ต่ำพร้อมไฮไลต์), ช่องพิมพ์สูตรเต๋าอิสระ (เช่น 1d8+1d6+3) และระบบสแกนโบนัสทอยเช็กสเตตัสอัตโนมัติ (เช่น STR +2, DEX -1, เช็ก +2) จากอุปกรณ์ สกิล และ Buff"},
  {v:"1.7.0",d:"รองรับสเปก D&D Battle Map v1.7.1 เต็มรูปแบบ: เพิ่มการเลือกฝ่าย (Player/NPC/Enemy), อาชีพ (Class), สีขอบหมุด (Color), ส่งออกค่า ac และ def ระดับบนสุดของตัวละคร และรองรับการนำเข้า/ส่งออกข้ามแอปโดยไม่สูญเสียข้อมูล"},
  {v:"1.6.0",d:"ปรับหน้าตัวละครให้คลีนและอ่านง่ายขึ้น: แสดงเฉพาะชื่อรายการ คำอธิบาย และปุ่มกดใช้งาน/โจมตี ส่วนการสร้างและแก้ไขตั้งค่าทั้งหมด (ชื่อ เต๋า ผลบวก/ลบ) ย้ายไปรวมไว้ในหน้าคลัง"},
  {v:"1.5.1",d:"อัปเกรดระบบคำนวณอัตโนมัติให้ดึงค่า AC +X/-X, DEF +X/-X และ ดาเมจ/DMG +X/-X จากทุกหมวด (อุปกรณ์, ความสามารถ, และ Buff) รวมทั้งรองรับหลายค่าในช่องเดียว"},
@@ -126,8 +129,8 @@ const PIN_COLORS=["#10b981","#3b82f6","#ef4444","#f59e0b","#8b5cf6","#ec4899","#
 const getFac=f=>FAC[f]?f:"player";
 const getPinColor=c=>(c.color&&/^#[0-9a-fA-F]{6}$/.test(c.color))?c.color:FAC[getFac(c.faction)].color;
 
-const def=()=>({id:"",name:"",faction:"player",class:"",color:"",img:"",hp:[10,10],mp:[20,20],gold:0,acMod:0,defMod:0,st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:7,eq:[],ab:[],mg:[],buff:[],bag:[]});
-let A={chars:[],cur:null},S=null,page=1,last=null,hist=[],bonus="",actCtx=null,targetDef=0;
+const def=()=>({id:"",name:"",faction:"player",class:"",color:"",img:"",hp:[10,10],mp:[20,20],gold:0,acMod:0,defMod:0,st:{STR:5,DEX:5,CON:5,INT:5,WIS:5,CHA:5},lv:1,cap:10,v:8,eq:[],ab:[],mg:[],buff:[],bag:[]});
+let A={chars:[],cur:null},S=null,page=1,last=null,hist=[],bonus="",advMode="norm",freeExpr="",actCtx=null,targetDef=0;
 try{const r=localStorage.getItem(K);if(r)A=JSON.parse(r);
  else{const o=localStorage.getItem("dnd-app-v1");if(o){const c=Object.assign(def(),JSON.parse(o),{id:"c1"});A={chars:[c],cur:"c1"}}}}catch(e){}
 A.cat=Object.assign({eq:[],ab:[],mg:[],buff:[],bag:[]},A.cat);
@@ -142,7 +145,7 @@ A.chars=(A.chars||[]).map(c=>{
   acMod:Math.max(-20,Math.min(50,Math.round(Number(c.acMod)||0))),
   defMod:Math.max(-20,Math.min(50,Math.round(Number(c.defMod)||0))),
   eq:Array.isArray(c.eq)?c.eq:[],
-  v:7
+  v:8
  })
 });
 S=A.chars.find(c=>c.id==A.cur)||null;if(!S)A.cur=null;
@@ -221,6 +224,14 @@ function scanTagParts(c,pattern){
 }
 const sumParts=arr=>arr.reduce((a,x)=>a+x.val,0);
 
+/* ---- คำนวณโบนัสทอยเช็กรวม (สเตตัส + สกิล/บัฟที่มีคำว่า STR/DEX/... +X หรือ เช็ก/CHECK +X) ---- */
+function checkDetail(c,statKey){
+ const base=ck(c,statKey);
+ const tagParts=scanTagParts(c,`${statKey}|เช็ก|CHECK`);
+ const tagSum=sumParts(tagParts);
+ return{total:base+tagSum,base,tagSum,tagParts};
+}
+
 function physDmgBonus(c){
  const stPart=bn(c,"STR")+bn(c,"DEX");
  let autoPart=0;
@@ -251,7 +262,10 @@ function calcCombat(c){
  return{
   ac,dexCk,gearAc,acParts,acMod:c.acMod||0,
   def:defVal,gearDef,defParts,autoDef,defMod:c.defMod||0,
-  atkStr:ck(c,"STR"),atkDex:dexCk,atkInt:ck(c,"INT"),atkWis:ck(c,"WIS"),
+  atkStr:checkDetail(c,"STR").total,
+  atkDex:checkDetail(c,"DEX").total,
+  atkInt:checkDetail(c,"INT").total,
+  atkWis:checkDetail(c,"WIS").total,
   physDmg:pd.total,pd
  };
 }
@@ -269,7 +283,60 @@ try{Object.assign(dp,JSON.parse(localStorage.getItem("dnd-dice-v1")||"{}"))}catc
 if(!DT.includes(dp.t))dp.t=20;
 const savep=()=>{try{localStorage.setItem("dnd-dice-v1",JSON.stringify(dp))}catch(e){}};
 const PAL=[[205,24,30],[30,90,200],[30,140,70],[130,60,190],[70,70,80],[225,115,20]];
+
+/* ---- ระบบทอยสูตรเต๋าอิสระ เช่น 1d8+1d6+3 หรือ 2d20kh1-1 ---- */
+function rollFreeFormula(){
+ const raw=(freeExpr||"").trim();
+ if(!raw){toast("พิมพ์สูตรเต๋าก่อน เช่น 1d8+1d6+3");return}
+ const cleaned=raw.replace(/\s+/g,"");
+ if(!/^[+-]?([0-9]*d[0-9]+|[0-9]+)([+-]([0-9]*d[0-9]+|[0-9]+))*$/i.test(cleaned)){
+  toast("รูปแบบสูตรไม่ถูกต้อง ตัวอย่าง: 1d8+1d6+3 หรือ 2d6-1");
+  return;
+ }
+ const tokens=cleaned.match(/[+-]?[^+-]+/g)||[];
+ let total=0;
+ const viewParts=[],histParts=[];
+ for(const tk of tokens){
+  const sign=tk.startsWith("-")?-1:1;
+  const body=tk.replace(/^[+-]/,"");
+  if(/d/i.test(body)){
+   const [qStr,sStr]=body.split(/d/i);
+   const q=qStr===""?1:parseInt(qStr,10);
+   const s=parseInt(sStr,10);
+   if(q<1||q>50||s<2||s>1000){toast("จำนวนเต๋าต้องอยู่ระหว่าง 1-50 และหน้าเต๋า 2-1000");return}
+   const rolls=Array.from({length:q},()=>1+Math.floor(Math.random()*s));
+   const sub=rolls.reduce((a,b)=>a+b,0)*sign;
+   total+=sub;
+   const prefix=viewParts.length?(sign<0?" − ":" + "):(sign<0?"−":"");
+   viewParts.push(`${prefix}${q}d${s}(${rolls.join("+")})`);
+   histParts.push(`${sign<0?"-":(histParts.length?"+":"")}${q}d${s}[${rolls.join(",")}]`);
+  }else{
+   const num=parseInt(body,10)*sign;
+   total+=num;
+   const prefix=viewParts.length?(sign<0?" − ":" + "):(sign<0?"−":"");
+   viewParts.push(`${prefix}${Math.abs(num)}`);
+   histParts.push(`${sign<0?"-":(histParts.length?"+":"")}${Math.abs(num)}`);
+  }
+ }
+ const totEl=document.getElementById("tot");
+ const infoEl=document.getElementById("dinfo");
+ if(totEl){
+  totEl.innerHTML=`<div class="dmg-card"><div style="font-size:13px;color:var(--mut);margin-bottom:4px">🎲 สูตรอิสระ: ${esc(raw)}</div>
+  <div>${viewParts.join("")} = <b style="color:var(--blue);font-size:26px">${total}</b></div></div>`;
+ }
+ if(infoEl)infoEl.textContent=`ทอยสูตรอิสระสำเร็จ`;
+ hist.unshift(`${raw} → ${total}`);
+ hist=hist.slice(0,20);
+ render();
+ const totAfter=document.getElementById("tot");
+ const infoAfter=document.getElementById("dinfo");
+ if(totAfter)totAfter.innerHTML=`<div class="dmg-card"><div style="font-size:13px;color:var(--mut);margin-bottom:4px">🎲 สูตรอิสระ: ${esc(raw)}</div><div>${viewParts.join("")} = <b style="color:var(--blue);font-size:26px">${total}</b></div></div>`;
+ if(infoAfter)infoAfter.textContent=`ทอยสูตรอิสระสำเร็จ`;
+ if(navigator.vibrate)navigator.vibrate(35);
+}
+
 function dicePage(){
+ const isAdvActive=dp.t!="mom"&&advMode!="norm";
  return `<div class="dice"><canvas id="cv" width="440" height="440"></canvas>
  <div id="dinfo" class="mini" style="margin-top:-12px;min-height:18px;text-align:center"></div>
  ${actCtx?`<div class="act-banner"><span>⚔️ <b>${esc(actCtx.name)}</b> · ${dp.q}d${dp.t}${actCtx.bonus!==0?` (${sg(actCtx.bonus)})`:""}</span><button class="sm" style="width:auto;height:28px;padding:0 10px;font-size:12px" onclick="actCtx=null;render()">× ล้าง</button></div>`:""}
@@ -284,14 +351,29 @@ function dicePage(){
  • <b>ลูก #4 (เสี่ยงดวง):</b> <b style="color:#f2b100">★</b>×2 · 🔍×3 · <b style="color:#e02020">✕</b>×3<br>
  • <b>ลูก #5 (ท้าทาย):</b> <b style="color:#f2b100">★</b>×2 · 🔍×2 · <b style="color:#e02020">✕</b>×4<br>
  <span style="opacity:.85">* สุ่มหยิบจากทั้ง 5 ลูกโดยไม่ซ้ำลูกเดิมจนกว่าจะครบชุด (ไม่จำกัดจำนวนเต๋า)</span></div>`:""}
- <div class="r"><span>จำนวนครั้งที่ทอย</span><div class="step"><button class="sm" onclick="setQ(dp.q-1)">−</button><input type="number" inputmode="numeric" min="1" value="${dp.q}" onchange="setQ(parseInt(this.value)||1)"><button class="sm" onclick="setQ(dp.q+1)">+</button></div></div>
+ ${dp.t!="mom"?`<div class="r wide"><span>โหมดทอย (ได้เปรียบ / เสียเปรียบ)</span><div class="seg">
+  <button class="${advMode=="norm"?"on":""}" onclick="setAdv('norm')">ปกติ</button>
+  <button class="${advMode=="adv"?"on":""}" onclick="setAdv('adv')">ได้เปรียบ (เลือกสูง)</button>
+  <button class="${advMode=="dis"?"on":""}" onclick="setAdv('dis')">เสียเปรียบ (เลือกต่ำ)</button>
+ </div></div>`:""}
+ <div class="r"><span>จำนวนครั้งที่ทอย</span>${isAdvActive?`<span class="mini" style="color:var(--blue);font-weight:700">ทอย 2 ลูกอัตโนมัติ</span>`:`<div class="step"><button class="sm" onclick="setQ(dp.q-1)">−</button><input type="number" inputmode="numeric" min="1" value="${dp.q}" onchange="setQ(parseInt(this.value)||1)"><button class="sm" onclick="setQ(dp.q+1)">+</button></div>`}</div>
  ${dp.t!="mom"?`<div class="r"><span>🧱 DEF เป้าหมาย (เทียบหักเกราะ)</span><div class="step"><button class="sm" onclick="setTDef(targetDef-1)">−</button><input type="number" inputmode="numeric" min="0" value="${targetDef}" onchange="setTDef(parseInt(this.value)||0)"><button class="sm" onclick="setTDef(targetDef+1)">+</button></div></div>`:""}
- ${S&&dp.t!="mom"?`<div class="r"><span>ทอยเช็กด้วย</span><select onchange="actCtx=null;bonus=this.value;render()"><option value="">ไม่ใช้</option>${ST.map(k=>`<option value="${k}" ${bonus==k?"selected":""}>${k} (${sg(ck(S,k))})</option>`).join("")}</select></div>`:""}
+ ${S&&dp.t!="mom"?`<div class="r"><span>ทอยเช็กด้วย</span><select onchange="actCtx=null;bonus=this.value;render()"><option value="">ไม่ใช้</option>${ST.map(k=>{const cd=checkDetail(S,k);return `<option value="${k}" ${bonus==k?"selected":""}>${k} (${sg(cd.total)})${cd.tagSum?` [บัฟ ${sg(cd.tagSum)}]`:""}</option>`}).join("")}</select></div>`:""}
  <div class="r"><span>สีเต๋า</span><div class="sw">${PAL.map((c,i)=>`<i class="${dp.c==i?"on":""}" style="background:rgb(${c})" onclick="setC(${i})"></i>`).join("")}</div></div>
  </div>
+
+ <div class="fbox">
+  <h3 style="margin-bottom:6px">ทอยสูตรเต๋าอิสระ (เช่น 1d8+1d6+3)</h3>
+  <div class="row">
+   <input type="text" value="${esc(freeExpr)}" placeholder="พิมพ์สูตร เช่น 2d6+3 หรือ 1d8+1d6-1" onchange="freeExpr=this.value" onkeydown="if(event.key==='Enter'){freeExpr=this.value;rollFreeFormula()}">
+   <button class="add" onclick="rollFreeFormula()">ทอยสูตร</button>
+  </div>
+ </div>
+
  <div class="hist">${hist.map(h=>`<span>${h}</span>`).join("")}</div>
  ${hist.length?`<button class="add" onclick="hist=[];render()">ล้างประวัติการทอย</button>`:""}</div>`}
-function setT(t){actCtx=null;dp.t=t=="mom"?t:+t;last=null;Mcur=null;if(t=="mom")setMomProfile(0);savep();render()}
+function setT(t){actCtx=null;dp.t=t=="mom"?t:+t;if(t=="mom")advMode="norm";last=null;Mcur=null;if(t=="mom")setMomProfile(0);savep();render()}
+function setAdv(m){advMode=m;render()}
 function setQ(n){dp.q=Math.max(1,n);savep();render()}
 function setTDef(n){targetDef=Math.max(0,Math.min(99,n));render()}
 function setC(i){dp.c=i;savep();render()}
@@ -403,16 +485,19 @@ function startDice(){if(!raf)raf=requestAnimationFrame(loop)}
 
 function roll(){if(anim||seq)return;
  const ctx=actCtx;
+ const adv=dp.t!="mom"?advMode:"norm";
+ const rollCount=adv!="norm"?2:dp.q;
  seq={
-  n:dp.q,
+  n:rollCount,
   t:dp.t,
+  adv:adv,
   res:[],
   bs:!ctx&&dp.t!="mom"&&S&&ST.includes(bonus)?bonus:"",
   b:0,
   ctx:ctx,
-  momPool:dp.t=="mom"?pickMomPool(dp.q):[]
+  momPool:dp.t=="mom"?pickMomPool(rollCount):[]
  };
- seq.b=ctx?ctx.bonus:(seq.bs?ck(S,seq.bs):0);
+ seq.b=ctx?ctx.bonus:(seq.bs?checkDetail(S,seq.bs).total:0);
  nextDie();
 }
 function nextDie(){
@@ -423,6 +508,8 @@ function nextDie(){
   profIdx=seq.momPool[idx];
   setMomProfile(profIdx);
   if(infoEl)infoEl.textContent=`กำลังทอยลูกที่ ${idx+1}/${seq.n} · ${MOM_SETS[profIdx].name}`;
+ }else if(seq.adv!="norm"){
+  if(infoEl)infoEl.textContent=`${seq.adv=="adv"?"ได้เปรียบ":"เสียเปรียบ"} · กำลังทอยลูกที่ ${idx+1}/2`;
  }else if(seq.ctx){
   if(infoEl)infoEl.textContent=`${seq.ctx.name} (${seq.n}d${seq.t}${seq.ctx.bonus?` ${sg(seq.ctx.bonus)}`:""})`;
  }else{
@@ -443,7 +530,22 @@ function finish(r){
  if(seq.res.length<seq.n){if(t)t.innerHTML=L.join(" · ");nextDie();return}
 
  let line=L.join(" · "),h=L.join(", "),histLabel="";
- if(seq.ctx){
+ if(seq.adv!="norm"){
+  const r1=seq.res[0].r,r2=seq.res[1].r;
+  const isAdv=seq.adv=="adv";
+  const chosen=isAdv?Math.max(r1,r2):Math.min(r1,r2);
+  const dropped=isAdv?Math.min(r1,r2):Math.max(r1,r2);
+  const total=chosen+b;
+  const tagText=isAdv?"ได้เปรียบ (Adv)":"เสียเปรียบ (Disadv)";
+  const col=isAdv?"var(--grn)":"var(--red)";
+  const title=seq.ctx?seq.ctx.name:(seq.bs?`เช็ก ${seq.bs}`:`d${seq.t}`);
+  const pairHtml=r1===chosen
+   ?`<b style="color:${col};font-size:22px">[${r1}]</b> <span style="opacity:.45;text-decoration:line-through">${r2}</span>`
+   :`<span style="opacity:.45;text-decoration:line-through">${r1}</span> <b style="color:${col};font-size:22px">[${r2}]</b>`;
+  line=`<div class="dmg-card"><div style="font-size:13px;color:var(--mut);margin-bottom:4px">${esc(title)} · ${tagText}</div>
+  <div>ทอยได้ ${pairHtml}${b!==0?` ${sg(b)}`:""} = <b style="color:var(--blue);font-size:26px">${total}</b></div></div>`;
+  histLabel=`${title} (${isAdv?"Adv":"Dis"}): [${chosen}]/${dropped}${b!==0?sg(b):""} = ${total}`;
+ }else if(seq.ctx){
   const sum=seq.res.reduce((a,x)=>a+x.r,0);
   const total=sum+b;
   const rollsStr=seq.res.map(x=>x.r).join("+");
@@ -543,9 +645,10 @@ function useItem(k,i){
  const isCheck=it.u=="check";
  const statKey=it.ck||"DEX";
  const pd=physDmgBonus(S);
- const bVal=isCheck?ck(S,statKey):(k=="mg"?pd.tagSum:pd.total);
+ const cd=checkDetail(S,statKey);
+ const bVal=isCheck?cd.total:(k=="mg"?pd.tagSum:pd.total);
  const noteStr=isCheck
-  ?`โบนัสเช็ก ${statKey} (${sg(bVal)})${it.c>0?` · หัก MP ${it.c} เหลือ ${S.mp[0]}`:""}`
+  ?`โบนัสเช็ก ${statKey} (${sg(bVal)}${cd.tagSum?` = ฐาน ${sg(cd.base)} + บัฟ ${sg(cd.tagSum)}`:""})${it.c>0?` · หัก MP ${it.c} เหลือ ${S.mp[0]}`:""}`
   :`${k=="mg"?`ดาเมจเวทมนตร์${pd.tagSum?` (โบนัสสกิล/บัฟ ${sg(pd.tagSum)})`:""}`:`โบนัสดาเมจกายภาพรวม (${sg(bVal)})`}${it.c>0?` · หัก MP ${it.c} เหลือ ${S.mp[0]}`:""}`;
  actCtx={
   name:it.a||(isCheck?"ทอยเช็ก":"โจมตี"),
@@ -640,7 +743,7 @@ const CAT={
   {a:"ดาวตกทำลายล้าง (Meteor)",b:"เวทใหญ่ ดาเมจไฟมหาศาล · MP 15",d:[3,6],c:15},
   {a:"สมาธิ (Meditation)",b:"รวบรวมพลัง ฟื้น MP · MP 0",d:[1,6],u:"mp",c:0}
  ],
- buff:[{a:"เกราะหิน",b:"DEF +2 · 3 เทิร์น"},{a:"บาเรียเวท",b:"AC +3 · 2 เทิร์น"}],
+ buff:[{a:"เกราะหิน",b:"DEF +2 · 3 เทิร์น"},{a:"บาเรียเวท",b:"AC +3 · 2 เทิร์น"},{a:"พรแห่งสายลม",b:"DEX +2 · เพิ่มความคล่องตัว 3 เทิร์น"}],
  bag:[{a:"มีดสั้นสำรอง",b:"อาวุธสำรองในกระเป๋า",d:[1,4],q:1},{a:"ชุดอุปกรณ์ตั้งแคมป์",b:"เต็นท์ ถุงนอน หม้อ",q:1},{a:"เต็นท์",b:"ที่พักค้างคืน",q:1},{a:"ถุงนอน",b:"นอนพักผ่อน",q:1},
   {a:"ผ้าห่ม",b:"กันหนาว",q:1},{a:"ไม้ฟืน",b:"ใช้ก่อกองไฟ",q:3},{a:"หินเหล็กไฟ",b:"จุดไฟ",q:1},{a:"แคมป์ไฟ",b:"นั่งพักข้างกองไฟ ฟื้น HP",d:[1,4],u:"hp",q:1},
   {a:"ยาฟื้น HP",b:"ฟื้น HP ตามเต๋า",d:[2,4],u:"hp",q:3},{a:"ยาฟื้น MP",b:"ฟื้น MP ตามเต๋า",d:[1,6],u:"mp",q:2},
@@ -739,7 +842,7 @@ function catPage(){
 
  const form=showNF?`<div id="cat-form" class="card" style="margin-top:12px;border-color:var(--blue)"><h3>${formTitle}</h3>
   <div class="r2"><span>ชื่อ</span>${inp("a","text",k=="eq"?"เช่น โล่เหล็ก / เกราะเหล็ก":"เช่น มีดสั้น")}</div>
-  <div class="r2"><span>คำอธิบาย / ผล</span>${inp("b","text","พิมพ์ AC +2, DEF -1 หรือ ดาเมจ +3 ระบบจะดึงไปคำนวณให้อัตโนมัติ")}</div>
+  <div class="r2"><span>คำอธิบาย / ผล</span>${inp("b","text","พิมพ์ AC +2, DEF -1, ดาเมจ +3 หรือ STR +2 / เช็ก +2")}</div>
   <div class="r2"><span>เต๋าที่ทอย</span><span class="step"><button class="sm qb" onclick="nf.n=Math.max(0,nf.n-1);render()">−</button><b>${nf.n}</b><button class="sm qb" onclick="nf.n=Math.min(20,nf.n+1);render()">+</button></span><span class="mini">ลูก (0 = ไม่ทอย)</span>
    <select onchange="nf.s=+this.value">${SIDES.map(x=>`<option value="${x}" ${nf.s==x?"selected":""}>d${x}</option>`).join("")}</select></div>
   <div class="r2"><span>เต๋านี้ใช้ทำอะไร</span><select onchange="nf.u=this.value;render()"><option value="">ทอยโจมตี (เด้งไปหน้าเต๋า + บวกดาเมจ)</option><option value="hp" ${nf.u=="hp"?"selected":""}>ฟื้น HP ตามเต๋า</option><option value="mp" ${nf.u=="mp"?"selected":""}>ฟื้น MP ตามเต๋า</option><option value="check" ${nf.u=="check"?"selected":""}>ทอยเช็กสเตตัส</option></select></div>
@@ -772,7 +875,7 @@ function catPage(){
  <div id="cm" class="mini" style="margin-top:8px;color:var(--grn)">${full?"ช่องกระเป๋าเต็ม":""}</div></div>`;
 }
 
-/* ---- สำรอง / นำเข้าข้อมูล (รองรับสเปก D&D Battle Map v1.7.1 เต็มรูปแบบ) ---- */
+/* ---- สำรอง / นำเข้าข้อมูล (รองรับสเปก D&D Battle Map v1.7.1 / v1.8.0 เต็มรูปแบบ) ---- */
 let bkMsg="",bkText="";
 let exSel={},impList=null,impSel={},impCat=null;
 const exs=()=>A.chars.filter(c=>exSel[c.id]!==false);
@@ -810,7 +913,7 @@ const bkJson=()=>JSON.stringify({app:"dnd-companion",appVersion:APP_VER,ver:2,ch
 
 function dl(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}try{const b=new Blob([bkJson()],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");
  a.href=u;a.download="dnd-characters-v"+APP_VER+"-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
- bkMsg="สั่งบันทึกไฟล์แล้ว (รองรับทั้ง D&D Companion และ D&D Battle Map v1.7.1)"}catch(e){bkMsg="บันทึกไฟล์ไม่ได้ ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}
+ bkMsg="สั่งบันทึกไฟล์แล้ว (รองรับทั้ง D&D Companion และ D&D Battle Map v1.8.0)"}catch(e){bkMsg="บันทึกไฟล์ไม่ได้ ใช้ปุ่ม \"คัดลอกข้อความ\" แทน"}
  render()}
 function cp(){if(!exs().length){note("เลือกตัวละครที่จะสำรองก่อน");return}bkText=bkJson();render();const ta=document.getElementById("bk");let ok=false;
  try{ta.focus();ta.select();ok=document.execCommand("copy")}catch(e){}
@@ -835,9 +938,8 @@ function clean(c){const d=def(),num=(a,b)=>Array.isArray(a)&&a.length==2&&a.ever
   st,
   lv:Math.max(1,Math.min(99,Math.round(Number(c.lv))||1)),
   cap:Math.max(1,Math.min(99,Math.round(Number(c.cap))||10)),
-  eq:lst(c.eq),ab:lst(c.ab),mg:lst(c.mg),buff:lst(c.buff),bag:lst(c.bag),v:7
+  eq:lst(c.eq),ab:lst(c.ab),mg:lst(c.mg),buff:lst(c.buff),bag:lst(c.bag),v:8
  });
- /* กรณีนำเข้าจาก Map ที่แก้ค่า ac ไว้โดยตรง แต่ไม่มี acMod ให้คำนวณส่วนต่างเก็บเข้า acMod */
  if(c.ac!=null&&c.acMod==null&&Number.isFinite(Number(c.ac))){
   const baseAc=calcCombat(k).ac;
   const diff=Math.round(Number(c.ac))-baseAc;
@@ -876,7 +978,7 @@ function listPage(){
  <button class="x" style="${pend==c.id?"font-size:14px;color:#fff;background:var(--red);border-radius:8px;padding:6px 10px":""}" onclick="delC('${c.id}')">${pend==c.id?"ยืนยันลบ":"×"}</button></div>`}).join("")}
  <button class="add" onclick="newC()">+ สร้างตัวละครใหม่</button></div>
  <div class="card"><h3>สำรอง / ส่งออกเข้า D&D Battle Map</h3>
- <div class="mini" style="margin-bottom:8px">ไฟล์ที่บันทึกจากหน้านี้ใช้เปิดใน <b>D&D Battle Map v1.7.1</b> ได้ทันที (ส่งค่าพื้นฐาน HP/MP, ฝ่าย, สีหมุด, AC, DEF, สกิล และกระเป๋าครบถ้วน)</div>
+ <div class="mini" style="margin-bottom:8px">ไฟล์ที่บันทึกจากหน้านี้ใช้เปิดใน <b>D&D Battle Map v1.8.0</b> ได้ทันที (ส่งค่าพื้นฐาน HP/MP, ฝ่าย, สีหมุด, AC, DEF, สกิล และกระเป๋าครบถ้วน)</div>
  ${A.chars.length?`${A.chars.map(c=>`<label class="row chk"><input type="checkbox" ${exSel[c.id]!==false?"checked":""} onchange="exSel['${c.id}']=this.checked"><span><span class="fac-pill" style="background:${FAC[getFac(c.faction)].color}">${FAC[getFac(c.faction)].short}</span>${esc(c.name||"(ไม่มีชื่อ)")} · Lv ${c.lv}</span></label>`).join("")}`:'<div class="mini">ยังไม่มีตัวละครให้สำรอง</div>'}
  <div class="row"><button class="add" style="flex:1" onclick="dl()">บันทึกเป็นไฟล์ (.json)</button><button class="add" style="flex:1" onclick="cp()">คัดลอกข้อความ</button></div>
  ${bkText?`<textarea id="bk" class="ta" readonly>${esc(bkText)}</textarea>`:""}
@@ -952,12 +1054,12 @@ function sheetPage(){
   </div>
  </div>
 
- <div class="card"><h3>สเตตัส <span class="mini">· พื้นฐาน 5 · เพิ่มไปรวม ${sg(tot)}</span></h3><div class="grid">${ST.map(k=>{const d=S.st[k]-5;return `<div class="stat"><small>${k}</small>
+ <div class="card"><h3>สเตตัส <span class="mini">· พื้นฐาน 5 · เพิ่มไปรวม ${sg(tot)}</span></h3><div class="grid">${ST.map(k=>{const d=S.st[k]-5,cd=checkDetail(S,k);return `<div class="stat"><small>${k}</small>
  <div class="v">${S.st[k]}</div><div class="m" style="color:${d>0?"var(--grn)":d<0?"var(--red)":"var(--mut)"}">เพิ่ม ${sg(d)}</div>
- ${BT[k](bn(S,k))?`<div class="mini" style="font-size:11px">${BT[k](bn(S,k))}</div>`:""}<div class="mini" style="font-size:11px">เช็ก ${sg(ck(S,k))}</div>
+ ${BT[k](bn(S,k))?`<div class="mini" style="font-size:11px">${BT[k](bn(S,k))}</div>`:""}<div class="mini" style="font-size:11px">เช็ก ${sg(cd.total)}${cd.tagSum?` (${sg(cd.base)}${sg(cd.tagSum)})`:""}</div>
  <div class="btns"><button class="sm" onclick="stp('${k}',-1)">−</button><button class="sm" onclick="stp('${k}',1)">+</button></div></div>`}).join("")}</div>
  <div class="mini" style="margin-top:8px">โบนัสดาเมจกายภาพรวม: <b>${sg(cb.physDmg)}</b> (STR +${bn(S,"STR")} · DEX +${bn(S,"DEX")}${S.st.STR>=15?" · ทลายภูผา +3":""}${S.st.STR<=0?" · อ่อนแรง -3":S.st.STR<5?" · แรงน้อย -1":""}${cb.pd.tagParts.map(p=>` · ${esc(p.name)} ${sg(p.val)}`).join("")})</div>
- <div class="mini" style="margin-top:4px">โบนัสทอยเช็ก: ${ST.map(k=>k+" "+sg(ck(S,k))).join(" · ")}</div></div>
+ <div class="mini" style="margin-top:4px">โบนัสทอยเช็ก: ${ST.map(k=>k+" "+sg(checkDetail(S,k).total)).join(" · ")}</div></div>
 
  ${list("eq","อุปกรณ์สวมใส่ / อาวุธ",null,null)}
  ${list("ab","ความสามารถ",null,null,autos.ab)}
