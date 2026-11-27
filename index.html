@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>D&D Companion v1.5.1</title>
+<title>D&D Companion v1.6.0</title>
 <style>
 :root{--bg:#f4f1ec;--card:#fff;--tx:#1d1b18;--mut:#6b655d;--bd:#ddd6cb;--red:#c0161b;--blue:#0b4aa8;--grn:#2f8f4e;--mp:#2d7fd6;--gold:#d49400;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mut:#9d968b;--bd:#37322a;color-scheme:dark}}
@@ -45,7 +45,7 @@ button.add:disabled{opacity:.4}
 .stat .m{color:var(--red);font-size:13px}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .row input{flex:1}
-.x{border:0;background:none;color:var(--red);font-size:20px}
+.x{border:0;background:none;color:var(--red);font-size:20px;padding:0 4px}
 .mini{font-size:12px;color:var(--mut)}
 .dice{width:100%}
 .dice canvas{width:min(220px,60vw);height:min(220px,60vw)}
@@ -67,13 +67,23 @@ button.add:disabled{opacity:.4}
 .mx{gap:8px;margin:8px 0 0}.mx label{display:flex;flex-direction:column;flex:1;gap:2px;min-width:0}.mx input{width:100%;flex:none}
 .ta{width:100%;min-height:80px;max-height:140px;margin:10px 0;font:12px monospace;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
 .chk{margin-bottom:8px}.chk input{flex:none;width:22px;height:22px}.chk span{flex:1}
-.citem{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--bd);padding:10px 0}.citem .add{flex:none}
+.citem{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);padding:10px 0}.citem:last-of-type{border-bottom:0}.citem .add{flex:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.show{opacity:1}
-.item{margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--bd)}.item:last-of-type{border-bottom:0}.item .row{margin-bottom:4px}.qb{width:28px;height:28px;font-size:16px}.ub{flex:none;font-size:13px;padding:8px 10px}
-.dset{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dset select{padding:6px 4px;font-size:12px;max-width:110px}
+
+/* การ์ดรายการแบบมินิมอลในหน้าตัวละคร */
+.item-clean{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);margin-bottom:8px}
+.item-clean:last-of-type{margin-bottom:10px}
+.item-info{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
+.item-desc{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4;word-break:break-word}
+.item-act{display:flex;align-items:center;gap:6px;flex:none}
+.qb{width:28px;height:28px;font-size:16px}
+.ub{flex:none;font-size:13px;padding:8px 12px;white-space:nowrap}
+.ed-btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 10px;font-size:12px}
+
 .r2{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.r2>span:first-child{min-width:96px;font-size:14px}.r2 input[type=text],.r2 input[type=number]{flex:1;min-width:0}
 .stp{justify-content:flex-end;margin:0}.stp input{flex:none;width:64px;text-align:center}.sm.ch{width:36px;font-size:14px}.sm.ch.on{background:var(--blue);color:#fff}
-.auto-box{padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13px;line-height:1.45;border-left:4px solid var(--blue);background:var(--bg)}
+.auto-box{padding:8px 10px;border-radius:10px;margin-bottom:8px;font-size:13px;line-height:1.45;border-left:4px solid var(--blue);background:var(--bg)}
 .auto-box.ult{border-left-color:#d9a400}
 .auto-box.weak{border-left-color:#e67e22}
 .auto-box.crit{border-left-color:var(--red)}
@@ -91,8 +101,9 @@ button.add:disabled{opacity:.4}
 <div id="toast"></div>
 <nav><button id="n1" class="on" onclick="go(1)">เต๋า</button><button id="n2" class="on" onclick="go(2)">ตัวละคร</button></nav>
 <script>
-const APP_VER="1.5.1";
+const APP_VER="1.6.0";
 const CHANGELOG=[
+ {v:"1.6.0",d:"ปรับหน้าตัวละครให้คลีนและอ่านง่ายขึ้น: แสดงเฉพาะชื่อรายการ คำอธิบาย และปุ่มกดใช้งาน/โจมตี ส่วนการสร้างและแก้ไขตั้งค่าทั้งหมด (ชื่อ เต๋า ผลบวก/ลบ) ย้ายไปรวมไว้ในหน้าคลัง"},
  {v:"1.5.1",d:"อัปเกรดระบบคำนวณอัตโนมัติให้ดึงค่า AC +X/-X, DEF +X/-X และ ดาเมจ/DMG +X/-X จากทุกหมวด (อุปกรณ์, ความสามารถ, และ Buff) รวมทั้งรองรับหลายค่าในช่องเดียว"},
  {v:"1.5.0",d:"เพิ่มแถบค่าพลังต่อสู้ (AC/DC เกราะกันตีโดน, DEF ลดดาเมจ, ค่าความแม่นยำ ATK และโบนัสดาเมจ), ปรับคลังอุปกรณ์แยก AC/DEF และเพิ่มระบบเทียบดาเมจเต็ม (ทะลุเกราะ) vs ดาเมจหลังหัก DEF เป้าหมายในหน้าเต๋า 3D"},
  {v:"1.4.1",d:"แก้ไขปัญหากดโจมตีซ้ำแล้วค่าอาวุธ/โบนัสดาเมจหาย และเปลี่ยนช่องตั้งค่าลูกเต๋าเป็นปุ่ม − / + ป้องกันค่าเต๋ารีเซ็ตเป็น 0"},
@@ -486,20 +497,7 @@ const useLabel=(k,it)=>{
 };
 function toast(t){const e=document.getElementById("toast");if(!e)return;e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>{e.className=""},5500)}
 function qty(k,i,d){const it=S[k][i];it.q=Math.max(0,Math.min(999,(it.q==null?1:it.q)+d));save();render()}
-function setItemDie(k,i,n,sd){
- const it=S[k][i];
- n=Math.max(0,Math.min(20,Math.round(Number(n))||0));
- sd=SIDES.includes(+sd)?+sd:6;
- if(n<=0)delete it.d;
- else it.d=[n,sd];
- save();render();
-}
-function setItemMode(k,i,u){
- const it=S[k][i];
- if(u=="hp"||u=="mp"||u=="check"){it.u=u;if(u=="check"&&!it.ck)it.ck="DEX"}
- else{delete it.u;delete it.ck}
- save();render();
-}
+
 function useItem(k,i){
  const it=S[k][i];if(!it||!it.d)return;
  if(it.c>0&&S.mp[0]<it.c){toast(`MP ไม่พอ (ต้องใช้ ${it.c} แต่มี ${S.mp[0]})`);return}
@@ -519,7 +517,7 @@ function useItem(k,i){
   save();render();toast(m);return;
  }
 
- /* สายโจมตี หรือ ทอยเช็ก (เช่น ขโมยเงิน) -> เด้งไปหน้าเต๋า 3D และสั่งทอยพร้อมบวกค่าสเตตัสอัตโนมัติ */
+ /* สายโจมตี หรือ ทอยเช็ก -> เด้งไปหน้าเต๋า 3D และสั่งทอยพร้อมบวกค่าสเตตัสอัตโนมัติ */
  save();
  dp.t=it.d[1];
  dp.q=it.d[0];
@@ -546,34 +544,39 @@ function useItem(k,i){
  setTimeout(()=>roll(),80);
 }
 
-function list(key,title,ph,two,cap,note,autoItems){const n=S[key].length,full=cap&&n>=S.cap;
- const head=cap?`<h3 style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${title} · ใช้ ${n}/${S.cap} ช่อง</span><span class="step"><button class="sm" onclick="capc(-1)">−</button><button class="sm" onclick="capc(1)">+</button></span></h3>`:`<h3>${title}</h3>`;
+/* ---- การ์ดแสดงรายการแบบคลีน (ไม่รก) ในหน้าตัวละคร ---- */
+function list(key,title,cap,note,autoItems){
+ const n=S[key].length,full=cap&&n>=S.cap;
+ const head=cap
+  ?`<h3 style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>${title} · ${n}/${S.cap} ช่อง</span><span class="step"><button class="sm" onclick="capc(-1)">−</button><button class="sm" onclick="capc(1)">+</button></span></h3>`
+  :`<h3>${title}</h3>`;
  const autoHtml=(autoItems||[]).map(x=>`<div class="auto-box ${x.lv=="ab30"?"ult":x.lv=="weak"?"weak":x.lv=="crit"?"crit":""}"><span class="badge">${x.k} ${S.st[x.k]}</span><b>${esc(x.t)}</b><div class="mini" style="color:var(--tx);opacity:.9;margin-top:2px">${esc(x.d)}</div></div>`).join("");
- const row=(it,i)=>{const q=key=="bag"?(it.q==null?1:it.q):null;
+
+ const row=(it,i)=>{
+  const q=key=="bag"?(it.q==null?1:it.q):null;
   const noMp=it.c>0&&S.mp[0]<it.c;
-  const dn=it.d?it.d[0]:0,ds=it.d?it.d[1]:6;
-  const diePicker=`<div class="dset">
-   <span class="mini">เต๋า:</span>
-   <span class="step"><button class="sm qb" onclick="setItemDie('${key}',${i},${dn-1},${ds})">−</button><b>${dn}</b><button class="sm qb" onclick="setItemDie('${key}',${i},${dn+1},${ds})">+</button></span>
-   <select onchange="setItemDie('${key}',${i},${dn||1},this.value)">${SIDES.map(x=>`<option value="${x}" ${ds==x?"selected":""}>d${x}</option>`).join("")}</select>
-   ${dn>0?`<select onchange="setItemMode('${key}',${i},this.value)">
-    <option value="" ${!it.u?"selected":""}>โจมตี</option>
-    <option value="hp" ${it.u=="hp"?"selected":""}>ฟื้น HP</option>
-    <option value="mp" ${it.u=="mp"?"selected":""}>ฟื้น MP</option>
-    <option value="check" ${it.u=="check"?"selected":""}>เช็กสเตตัส</option>
-   </select>`:`<span class="mini">(ไม่ใช้เต๋า)</span>`}
+  const metaMp=(!it.d&&it.c>0)?`ใช้ MP ${it.c}`:"";
+  const desc=[it.b,metaMp].filter(Boolean).join(" · ");
+  return `<div class="item-clean">
+   <div class="item-info">
+    <div class="item-title">${esc(it.a||"(ไม่มีชื่อ)")}</div>
+    ${desc?`<div class="item-desc">${esc(desc)}</div>`:""}
+   </div>
+   <div class="item-act">
+    ${q!=null?`<span class="step"><button class="sm qb" onclick="qty('${key}',${i},-1)">−</button><b>×${q}</b><button class="sm qb" onclick="qty('${key}',${i},1)">+</button></span>`:""}
+    ${it.d?`<button class="add ub" ${noMp?"disabled":""} onclick="useItem('${key}',${i})">${useLabel(key,it)}</button>`:""}
+    <button class="x" title="นำออก" onclick="S['${key}'].splice(${i},1);save();render()">×</button>
+   </div>
   </div>`;
-  return `<div class="item"><div class="row"><input value="${esc(it.a)}" placeholder="${ph}" onchange="S['${key}'][${i}].a=this.value;save();render()">
-  ${q!=null?`<span class="step"><button class="sm qb" onclick="qty('${key}',${i},-1)">−</button><b>×${q}</b><button class="sm qb" onclick="qty('${key}',${i},1)">+</button></span>`:""}
-  <button class="x" onclick="S['${key}'].splice(${i},1);save();render()">×</button></div>
-  <div class="row">${diePicker}</div>
-  <div class="row"><input value="${esc(it.b)}" placeholder="บวก/ลบอะไร หรือรายละเอียด (เช่น AC +2, DEF -1, ดาเมจ +3)" onchange="S['${key}'][${i}].b=this.value;save();render()">
-  ${it.d?`<button class="add ub" ${noMp?"disabled":""} onclick="useItem('${key}',${i})">${useLabel(key,it)}</button>`:""}</div></div>`};
- return `<div class="card">${head}${note||""}${autoHtml}${S[key].map(row).join("")}
- ${full?'<div class="mini">ช่องเต็มแล้ว กด + ที่หัวข้อเพื่อเพิ่มช่อง</div>':`<div class="row"><button class="add" style="flex:1" onclick="S['${key}'].push(${key=="bag"?"{a:'',b:'',q:1}":key=="eq"?"{a:'',b:'',d:[1,6]}":"{a:'',b:''}"});save();render()">+ เพิ่มเอง</button><button class="add" style="flex:1;background:var(--mp)" onclick="openCat('${key}')">เลือกจากคลัง ›</button></div>`}</div>`}
+ };
+
+ const emptyMsg=(!S[key].length&&!(autoItems||[]).length)?`<div class="mini" style="margin-bottom:8px">ยังไม่มีรายการ กดปุ่มด้านล่างเพื่อเลือกหรือสร้างในคลัง</div>`:"";
+ return `<div class="card">${head}${note||""}${autoHtml}${emptyMsg}${S[key].map(row).join("")}
+ ${full?'<div class="mini">ช่องกระเป๋าเต็มแล้ว กด + ที่หัวข้อเพื่อเพิ่มช่อง</div>':`<button class="add" style="width:100%;background:var(--mp)" onclick="openCat('${key}')">+ เลือก / ปรับแต่งในคลัง ›</button>`}</div>`;
+}
 
 /* ---- คลังรายการพื้นฐาน ---- */
-const CATN={eq:"อุปกรณ์สวมใส่/อาวุธ",ab:"ความสามารถ",mg:"เวทมนต์",buff:"Buff",bag:"กระเป๋า"};
+const CATN={eq:"อุปกรณ์สวมใส่ / อาวุธ",ab:"ความสามารถ",mg:"เวทมนตร์",buff:"Buff / สถานะ",bag:"กระเป๋า"};
 const CAT={
  eq:[
   {a:"มีดสั้น (Dagger)",b:"อาวุธเบา · ท่าประจำอาวุธ: แทงจุดตาย (ทอยได้ 4 ทอยเพิ่มอีก 1 ลูก)",d:[1,4]},
@@ -625,12 +628,79 @@ const CAT={
   {a:"ผ้าห่ม",b:"กันหนาว",q:1},{a:"ไม้ฟืน",b:"ใช้ก่อกองไฟ",q:3},{a:"หินเหล็กไฟ",b:"จุดไฟ",q:1},{a:"แคมป์ไฟ",b:"นั่งพักข้างกองไฟ ฟื้น HP",d:[1,4],u:"hp",q:1},
   {a:"ยาฟื้น HP",b:"ฟื้น HP ตามเต๋า",d:[2,4],u:"hp",q:3},{a:"ยาฟื้น MP",b:"ฟื้น MP ตามเต๋า",d:[1,6],u:"mp",q:2},
   {a:"ขนมปัง",b:"อาหาร กินแล้วฟื้น HP",d:[1,4],u:"hp",q:3},{a:"เนื้อย่าง",b:"อาหาร กินแล้วฟื้น HP",d:[1,6],u:"hp",q:2},{a:"ซุปร้อน",b:"อาหาร กินแล้วฟื้น HP",d:[1,8],u:"hp",q:2}]};
-let catKey="ab",showNF=false,pcat=null;
-const nfNew=()=>({a:"",b:"",n:catKey=="eq"?1:0,s:6,u:"",ck:"DEX",c:0,q:1});let nf=nfNew();
-function openCat(k){catKey=k;showNF=false;go(3)}
+
+let catKey="ab",showNF=false,editTarget=null,pcat=null;
+const nfNew=()=>({a:"",b:"",n:catKey=="eq"?1:0,s:6,u:"",ck:"DEX",c:0,q:1});
+let nf=nfNew();
+
+function openCat(k){catKey=k;showNF=false;editTarget=null;go(3)}
 function cm(t){const e=document.getElementById("cm");if(e)e.textContent=t}
 const catAll=k=>[...CAT[k].map((e,i)=>({e,my:0,i})),...(A.cat[k]||[]).map((e,i)=>({e,my:1,i}))];
 const same=(x,e)=>x.a==e.a&&x.b==e.b&&String(x.d)==String(e.d)&&x.u==e.u;
+
+function startCreate(){
+ editTarget=null;
+ nf=nfNew();
+ showNF=true;
+ render();
+}
+function startEdit(src,idx){
+ const k=catKey;
+ const item=src=="char"?S[k][idx]:(src=="my"?A.cat[k][idx]:CAT[k][idx]);
+ if(!item)return;
+ editTarget={src,idx};
+ nf={
+  a:item.a||"",
+  b:item.b||"",
+  n:item.d?item.d[0]:0,
+  s:item.d?item.d[1]:6,
+  u:item.u||"",
+  ck:item.ck||"DEX",
+  c:item.c||0,
+  q:item.q!=null?item.q:1
+ };
+ showNF=true;
+ render();
+ setTimeout(()=>{const el=document.getElementById("cat-form");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},30);
+}
+function nfSave(){
+ const k=catKey,a=nf.a.trim();
+ if(!a){cm("ใส่ชื่อก่อน");return}
+ const e=cleanE({
+  a,
+  b:nf.b.trim(),
+  d:nf.n>0?[nf.n,nf.s]:null,
+  u:nf.n>0?nf.u:"",
+  ck:nf.u=="check"?nf.ck:"",
+  c:k=="mg"?nf.c:0,
+  q:k=="bag"?nf.q:null
+ });
+ if(k!="bag")delete e.q;
+
+ if(editTarget){
+  if(editTarget.src=="char"){
+   S[k][editTarget.idx]=e;
+   save();showNF=false;editTarget=null;render();
+   cm(`บันทึกการแก้ไข "${a}" เรียบร้อย`);
+  }else if(editTarget.src=="my"){
+   A.cat[k][editTarget.idx]=e;
+   save();showNF=false;editTarget=null;render();
+   cm(`อัปเดต "${a}" ในคลังของฉันแล้ว`);
+  }else{
+   if(!A.cat[k])A.cat[k]=[];
+   A.cat[k].push(e);
+   save();showNF=false;editTarget=null;render();
+   cm(`บันทึก "${a}" เป็นรายการใหม่ในคลังของฉันแล้ว กด "เพิ่ม" เพื่อใส่ให้ตัวละคร`);
+  }
+  return;
+ }
+
+ if(!A.cat[k])A.cat[k]=[];
+ A.cat[k].push(e);
+ save();showNF=false;nf=nfNew();render();
+ cm(`เพิ่ม "${a}" ในคลังแล้ว กด "เพิ่ม" เพื่อใส่ให้ตัวละคร`);
+}
+
 function addCat(my,i){const k=catKey,e=(my?A.cat[k]:CAT[k])[i];
  if(k=="bag"){const ex=S.bag.find(x=>same(x,e));
   if(ex){ex.q=(ex.q==null?1:ex.q)+(e.q==null?1:e.q);save();render();cm(`เพิ่ม ${e.a} อีก (รวม ×${ex.q})`);return}
@@ -639,30 +709,51 @@ function addCat(my,i){const k=catKey,e=(my?A.cat[k]:CAT[k])[i];
  S[k].push(c);save();render();cm("เพิ่ม "+e.a+" ให้ตัวละครแล้ว")}
 function delMy(i){const k=catKey,id=k+i;if(pcat!=id){pcat=id;render();setTimeout(()=>{if(pcat==id){pcat=null;render()}},3000);return}
  pcat=null;A.cat[k].splice(i,1);save();render()}
-function nfSave(){const k=catKey,a=nf.a.trim();if(!a){cm("ใส่ชื่อก่อน");return}
- const e=cleanE({a,b:nf.b.trim(),d:nf.n>0?[nf.n,nf.s]:null,u:nf.n>0?nf.u:"",ck:nf.u=="check"?nf.ck:"",c:k=="mg"?nf.c:0,q:k=="bag"?nf.q:null});
- if(!A.cat[k])A.cat[k]=[];
- A.cat[k].push(e);save();showNF=false;nf=nfNew();render();cm(`เพิ่ม ${a} ในคลังแล้ว กด "เพิ่ม" เพื่อใส่ให้ตัวละคร`)}
-function catPage(){const k=catKey,full=k=="bag"&&S.bag.length>=S.cap;
+
+function catPage(){
+ const k=catKey,full=k=="bag"&&S.bag.length>=S.cap;
  const inp=(f,t,ph)=>`<input type="${t}" ${t=="number"?'inputmode="numeric"':""} value="${esc(nf[f])}" placeholder="${ph||""}" onchange="nf.${f}=${t=="number"?"Math.max(0,Math.min(999,parseInt(this.value)||0))":"this.value"}">`;
- const form=showNF?`<div class="card" style="margin-top:12px"><h3>สร้างรายการใหม่ในคลัง${CATN[k]}</h3>
+ const formTitle=editTarget
+  ?(editTarget.src=="char"?"แก้ไขรายการที่ตัวละครถืออยู่":editTarget.src=="my"?"แก้ไขรายการในคลังของฉัน":"คัดลอกและปรับแต่งรายการใหม่")
+  :`สร้างรายการใหม่ในคลัง${CATN[k]}`;
+ const saveBtnLabel=editTarget
+  ?(editTarget.src=="char"?"บันทึกการแก้ไข":editTarget.src=="my"?"บันทึกการแก้ไขในคลัง":"บันทึกเป็นรายการของฉัน")
+  :"บันทึกเข้าคลัง";
+
+ const form=showNF?`<div id="cat-form" class="card" style="margin-top:12px;border-color:var(--blue)"><h3>${formTitle}</h3>
   <div class="r2"><span>ชื่อ</span>${inp("a","text",k=="eq"?"เช่น โล่เหล็ก / เกราะเหล็ก":"เช่น มีดสั้น")}</div>
-  <div class="r2"><span>ผล/รายละเอียด</span>${inp("b","text","พิมพ์ AC +2, DEF -1 หรือ ดาเมจ +3 ระบบจะดึงไปคำนวณให้อัตโนมัติ")}</div>
+  <div class="r2"><span>คำอธิบาย / ผล</span>${inp("b","text","พิมพ์ AC +2, DEF -1 หรือ ดาเมจ +3 ระบบจะดึงไปคำนวณให้อัตโนมัติ")}</div>
   <div class="r2"><span>เต๋าที่ทอย</span><span class="step"><button class="sm qb" onclick="nf.n=Math.max(0,nf.n-1);render()">−</button><b>${nf.n}</b><button class="sm qb" onclick="nf.n=Math.min(20,nf.n+1);render()">+</button></span><span class="mini">ลูก (0 = ไม่ทอย)</span>
    <select onchange="nf.s=+this.value">${SIDES.map(x=>`<option value="${x}" ${nf.s==x?"selected":""}>d${x}</option>`).join("")}</select></div>
   <div class="r2"><span>เต๋านี้ใช้ทำอะไร</span><select onchange="nf.u=this.value;render()"><option value="">ทอยโจมตี (เด้งไปหน้าเต๋า + บวกดาเมจ)</option><option value="hp" ${nf.u=="hp"?"selected":""}>ฟื้น HP ตามเต๋า</option><option value="mp" ${nf.u=="mp"?"selected":""}>ฟื้น MP ตามเต๋า</option><option value="check" ${nf.u=="check"?"selected":""}>ทอยเช็กสเตตัส</option></select></div>
   ${nf.u=="check"?`<div class="r2"><span>เช็กสเตตัส</span><select onchange="nf.ck=this.value">${ST.map(x=>`<option value="${x}" ${nf.ck==x?"selected":""}>${x}</option>`).join("")}</select></div>`:""}
   ${k=="mg"?`<div class="r2"><span>MP ที่ใช้</span>${inp("c","number")}</div>`:""}
-  ${k=="bag"?`<div class="r2"><span>จำนวนเริ่มต้น</span>${inp("q","number")}</div>`:""}
-  <div class="row"><button class="add" style="flex:1" onclick="nfSave()">บันทึกเข้าคลัง</button><button class="sm" style="width:auto;padding:0 12px;font-size:14px" onclick="showNF=false;render()">ยกเลิก</button></div></div>`:`<button class="add" style="margin-top:12px;width:100%" onclick="nf=nfNew();showNF=true;render()">+ สร้างรายการใหม่ในคลัง</button>`;
+  ${k=="bag"?`<div class="r2"><span>จำนวน</span>${inp("q","number")}</div>`:""}
+  <div class="row"><button class="add" style="flex:1" onclick="nfSave()">${saveBtnLabel}</button><button class="sm" style="width:auto;padding:0 12px;font-size:14px" onclick="showNF=false;editTarget=null;render()">ยกเลิก</button></div></div>`
+  :`<button class="add" style="margin-top:12px;width:100%" onclick="startCreate()">+ สร้างรายการใหม่ในคลัง</button>`;
+
+ const equippedSection=S[k].length?`<div class="card"><h3>ที่ตัวละครถือ/ใช้อยู่ตอนนี้ (${S[k].length})</h3>
+  <div class="mini" style="margin-bottom:8px">กด <b>แก้ไข</b> เพื่อปรับชื่อ เต๋า หรือค่าบวก/ลบของรายการนี้</div>
+  ${S[k].map((it,idx)=>{
+   const meta=[it.d?"🎲 "+dl2(it)+(it.u=="hp"?" ฟื้น HP":it.u=="mp"?" ฟื้น MP":it.u=="check"?` เช็ก ${it.ck||"DEX"}`:" โจมตี"):"",it.c?"MP "+it.c:"",k=="bag"?"จำนวน ×"+(it.q==null?1:it.q):""].filter(Boolean).join(" · ");
+   return `<div class="citem"><div style="flex:1;min-width:0"><b>${esc(it.a||"(ไม่มีชื่อ)")}</b><div class="mini">${esc(it.b||"")}</div>${meta?`<div class="mini" style="color:var(--blue)">${esc(meta)}</div>`:""}</div>
+   <button class="ed-btn" onclick="startEdit('char',${idx})">แก้ไข</button>
+   <button class="x" title="นำออก" onclick="S['${k}'].splice(${idx},1);save();render()">×</button></div>`;
+  }).join("")}
+ </div>`:"";
+
  return `<button class="add" style="margin-bottom:10px" onclick="go(2)">← กลับหน้าตัวละคร</button>
- <div class="card"><h3>คลัง${CATN[k]}</h3><div class="mini" style="margin-bottom:8px">กด "เพิ่ม" เพื่อใส่ให้ตัวละคร รายการที่สร้างเองในคลังจะติดไปตอน Export ข้อมูลตัวละครด้วย</div>
+ ${equippedSection}
+ ${form}
+ <div class="card" style="margin-top:12px"><h3>คลัง${CATN[k]}</h3><div class="mini" style="margin-bottom:8px">กด <b>เพิ่ม</b> เพื่อใส่ให้ตัวละคร หรือกด <b>แก้ไข</b> เพื่อปรับแต่ง</div>
  ${catAll(k).map(({e,my,i})=>{const n=k=="bag"?S.bag.filter(x=>same(x,e)).reduce((a,x)=>a+(x.q==null?1:x.q),0):(S[k]||[]).filter(x=>same(x,e)).length;
   const meta=[e.d?"🎲 "+dl2(e)+(e.u=="hp"?" ฟื้น HP":e.u=="mp"?" ฟื้น MP":e.u=="check"?` เช็ก ${e.ck||"DEX"}`:" โจมตี"):"",e.c?"MP "+e.c:"",k=="bag"&&e.q>1?"เริ่ม ×"+e.q:""].filter(Boolean).join(" · ");
   return `<div class="citem"><div style="flex:1;min-width:0"><b>${esc(e.a)}</b>${my?' <span class="mini" style="color:var(--mp)">ของฉัน</span>':""}<div class="mini">${esc(e.b)}</div>${meta?`<div class="mini">${esc(meta)}</div>`:""}${n?`<div class="mini" style="color:var(--grn)">มีแล้ว ×${n}</div>`:""}</div>
+  <button class="ed-btn" onclick="startEdit('${my?"my":"base"}',${i})">แก้ไข</button>
   ${my?`<button class="x" onclick="delMy(${i})" style="${pcat==k+i?"font-size:13px;color:#fff;background:var(--red);border-radius:8px;padding:6px 8px":""}">${pcat==k+i?"ยืนยันลบ":"×"}</button>`:""}
   <button class="add" ${full?"disabled":""} onclick="addCat(${my},${i})">เพิ่ม</button></div>`}).join("")}
- <div id="cm" class="mini" style="margin-top:8px">${full?"ช่องกระเป๋าเต็ม":""}</div></div>${form}`}
+ <div id="cm" class="mini" style="margin-top:8px;color:var(--grn)">${full?"ช่องกระเป๋าเต็ม":""}</div></div>`;
+}
 
 let bkMsg="",bkText="";
 let exSel={},impList=null,impSel={},impCat=null;
@@ -763,7 +854,6 @@ function sheetPage(){
     <div class="mini" style="font-size:11px">${cb.pd.tagSum?`รวมสกิล/บัฟ ${sg(cb.pd.tagSum)}`:`เวท: ตามเต๋าเวท / MP`}</div>
    </div>
   </div>
-  <div class="mini" style="margin-top:6px">* พิมพ์ <b>AC +2</b>, <b>AC -1</b>, <b>DEF +2</b> หรือ <b>ดาเมจ +3</b> ในช่อง <i>อุปกรณ์ / ความสามารถ / Buff</i> ระบบจะดึงไปบวกและลบให้อัตโนมัติ</div>
  </div>
 
  <div class="card"><h3>กระเป๋าเงิน (Gold)</h3>
@@ -771,7 +861,6 @@ function sheetPage(){
    <div class="gold-val"><span>🪙</span><input type="number" inputmode="numeric" min="0" value="${S.gold||0}" onchange="setGold(this.value)"><span>Gold</span></div>
    <div class="step"><button class="sm" onclick="adjGold(-1)">−${dp.p||1}</button><button class="sm" onclick="adjGold(1)">+${dp.p||1}</button></div>
   </div>
-  <div class="mini" style="margin-top:6px">ใช้ปุ่มตัวคูณ (1 / 5 / 10) ด้านบนเพื่อเพิ่มหรือลด Gold ทีละมากๆ ได้ทันที</div>
  </div>
 
  <div class="card"><h3>สเตตัส <span class="mini">· พื้นฐาน 5 · เพิ่มไปรวม ${sg(tot)}</span></h3><div class="grid">${ST.map(k=>{const d=S.st[k]-5;return `<div class="stat"><small>${k}</small>
@@ -779,14 +868,13 @@ function sheetPage(){
  ${BT[k](bn(S,k))?`<div class="mini" style="font-size:11px">${BT[k](bn(S,k))}</div>`:""}<div class="mini" style="font-size:11px">เช็ก ${sg(ck(S,k))}</div>
  <div class="btns"><button class="sm" onclick="stp('${k}',-1)">−</button><button class="sm" onclick="stp('${k}',1)">+</button></div></div>`}).join("")}</div>
  <div class="mini" style="margin-top:8px">โบนัสดาเมจกายภาพรวม: <b>${sg(cb.physDmg)}</b> (STR +${bn(S,"STR")} · DEX +${bn(S,"DEX")}${S.st.STR>=15?" · ทลายภูผา +3":""}${S.st.STR<=0?" · อ่อนแรง -3":S.st.STR<5?" · แรงน้อย -1":""}${cb.pd.tagParts.map(p=>` · ${esc(p.name)} ${sg(p.val)}`).join("")})</div>
- <div class="mini" style="margin-top:4px">เงื่อนไขอัตโนมัติ: <b>≤ 0</b> ผลลบวิกฤตสายฮา · <b>1–4</b> จุดอ่อนต่ำกว่าฐาน · <b>≥ 15</b> สกิลเชี่ยวชาญ · <b>≥ 30</b> สุดยอดท่าอัลติเมท (1 ครั้ง/การต่อสู้)</div>
  <div class="mini" style="margin-top:4px">โบนัสทอยเช็ก: ${ST.map(k=>k+" "+sg(ck(S,k))).join(" · ")}</div></div>
 
- ${list("eq","อุปกรณ์สวมใส่ / อาวุธ","ชื่ออาวุธ โล่ หรือชุดเกราะ",true,null,`<div class="mini" style="margin-bottom:8px">กดปุ่ม <b>โจมตี</b> จะเด้งไปหน้าเต๋า 3D พร้อมบวกโบนัสดาเมจกายภาพ (${sg(cb.physDmg)}) และเทียบผลหัก DEF เป้าหมายให้ทันที</div>`)}
- ${list("ab","ความสามารถ","ชื่อสกิล/ความสามารถ",true,null,`<div class="mini" style="margin-bottom:8px">พิมพ์ <b>AC +2</b>, <b>DEF +1</b> หรือ <b>ดาเมจ +3</b> (ใส่เครื่องหมายลบ <b>-</b> ก็ได้) ระบบจะดึงไปคำนวณรวมที่กล่องด้านบนทันที · สกิลปลดล็อกเมื่อสเตตัส ≥ 15 และ ≥ 30 จะแสดงอัตโนมัติ</div>`,autos.ab)}
- ${(()=>{const di=Math.max(0,S.st.INT-5),dw=Math.max(0,S.st.WIS-5),a=Math.floor(di/6),w=Math.floor(dw/6);return list("mg","เวทมนต์","ชื่อเวท",true,null,`<div class="mini" style="margin-bottom:8px">ทุก 6 แต้มที่เพิ่มของ INT หรือ WIS = 1 ช่องเวท · รวมแนะนำ ${a+w} ช่อง (ใช้อยู่ ${S.mg.length}) · ปุ่มจะล็อกหาก MP ไม่พอ</div>`)})()}
- ${list("buff","Buff / สถานะติดตัว","ชื่อ buff หรือดีบัฟ",true,null,`<div class="mini" style="margin-bottom:8px">ใส่ค่าบวก/ลบ เช่น <b>AC -2</b>, <b>DEF +2</b> หรือ <b>ดาเมจ -1</b> จะมีผลกับค่าพลังต่อสู้ทันที${autos.buff.length?" · ผลลบจากสเตตัสต่ำกว่า 5 หรือ ≤ 0 จะแสดงอัตโนมัติ":""}</div>`,autos.buff)}
- ${list("bag","กระเป๋า","ชื่อไอเทม",true,true)}`}
+ ${list("eq","อุปกรณ์สวมใส่ / อาวุธ",null,null)}
+ ${list("ab","ความสามารถ",null,null,autos.ab)}
+ ${(()=>{const di=Math.max(0,S.st.INT-5),dw=Math.max(0,S.st.WIS-5),a=Math.floor(di/6),w=Math.floor(dw/6);return list("mg","เวทมนตร์",null,`<div class="mini" style="margin-bottom:8px">ช่องเวทแนะนำ ${a+w} ช่อง (ใช้อยู่ ${S.mg.length})</div>`)})()}
+ ${list("buff","Buff / สถานะติดตัว",null,null,autos.buff)}
+ ${list("bag","กระเป๋า",true,null)}`}
 
 function pic(el){const f=el.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;
